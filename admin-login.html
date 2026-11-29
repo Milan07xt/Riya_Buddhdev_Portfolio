@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | Riya Buddhdev Portfolio</title>
+  <meta name="description" content="Client-side admin sign-in portal for managing Riya Buddhdev's portfolio entries." />
+  <meta name="theme-color" content="#F4F7F6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('riya_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+
+<body class="admin-auth-page">
+  <header class="admin-auth-header">
+    <a href="index.html" class="brand-link">
+      <span class="brand-mark" aria-hidden="true">RB</span>
+      <span class="brand-name">Riya Buddhdev</span>
+    </a>
+
+    <div class="admin-header-tools">
+      <button
+        type="button"
+        id="admin-theme-toggle"
+        class="theme-toggle-btn"
+        aria-label="Switch color theme"
+        aria-pressed="false"
+        title="Toggle light or dark mode"
+      >
+        <svg class="icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg class="icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+
+      <a href="index.html" class="btn btn-secondary btn-sm">Back to Portfolio</a>
+    </div>
+  </header>
+
+  <main class="admin-auth-main">
+    <section class="editorial-card admin-login-card" aria-labelledby="admin-login-heading">
+      <span class="admin-login-badge">Admin Portal</span>
+      <h1 id="admin-login-heading" class="admin-login-title">Sign In to Dashboard</h1>
+      <p class="admin-login-subtitle">
+        Insert, update, or remove portfolio projects, skills, experience, education, and certificates.
+      </p>
+
+      <form id="admin-login-form" class="admin-login-form" novalidate>
+        <div id="login-error" class="admin-alert" role="alert" style="display: none"></div>
+
+        <div>
+          <label for="login-username" class="form-label">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            placeholder="Enter admin username"
+            class="form-input"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="form-label">Password</label>
+          <div class="password-field-wrap">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter password"
+              class="form-input"
+            />
+            <button
+              type="button"
+              id="toggle-password-btn"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-check-row">
+          <label class="admin-check-label">
+            <input id="login-remember" type="checkbox" />
+            <span>Keep me signed in on this browser</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-shine" style="width: 100%">
+          <span>Sign In to Admin Dashboard</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/portfolio-store.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      if (window.PortfolioStore && window.PortfolioStore.isAdminAuthenticated()) {
+        window.location.replace('admin-dashboard.html');
+        return;
+      }
+
+      const themeBtn = document.getElementById('admin-theme-toggle');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      function syncThemeUi(isDark) {
+        if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        if (themeBtn) themeBtn.setAttribute('aria-pressed', String(isDark));
+        if (themeMeta instanceof HTMLMetaElement) {
+          themeMeta.content = isDark ? '#081010' : '#F4F7F6';
+        }
+      }
+
+      syncThemeUi(document.documentElement.getAttribute('data-theme') === 'dark');
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+          syncThemeUi(nextDark);
+          try {
+            localStorage.setItem('riya_theme', nextDark ? 'dark' : 'light');
+          } catch {}
+        });
+      }
+
+      const usernameEl = document.getElementById('login-username');
+      const passwordEl = document.getElementById('login-password');
+      const rememberEl = document.getElementById('login-remember');
+      const errorEl = document.getElementById('login-error');
+      const formEl = document.getElementById('admin-login-form');
+      const togglePassBtn = document.getElementById('toggle-password-btn');
+
+      if (togglePassBtn && passwordEl instanceof HTMLInputElement) {
+        togglePassBtn.addEventListener('click', () => {
+          const reveal = passwordEl.type === 'password';
+          passwordEl.type = reveal ? 'text' : 'password';
+          togglePassBtn.setAttribute('aria-pressed', String(reveal));
+          togglePassBtn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+        });
+      }
+
+      if (formEl instanceof HTMLFormElement) {
+        formEl.addEventListener('submit', (event) => {
+          event.preventDefault();
+          if (!window.PortfolioStore) return;
+          const user = usernameEl instanceof HTMLInputElement ? usernameEl.value : '';
+          const pass = passwordEl instanceof HTMLInputElement ? passwordEl.value : '';
+          const remember = rememberEl instanceof HTMLInputElement ? rememberEl.checked : false;
+          const res = window.PortfolioStore.loginAdmin(user, pass, remember);
+          if (res.ok) {
+            window.location.href = 'admin-dashboard.html';
+          } else if (errorEl) {
+            errorEl.textContent = res.error || 'Authentication failed.';
+            errorEl.style.display = 'block';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>
