@@ -757,12 +757,16 @@
   }
 
   const scrollProgressEl = document.getElementById('scroll-progress');
+  const backToTopBtn = document.getElementById('back-to-top');
 
   function updateScrollEffects() {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     if (scrollProgressEl && docHeight > 0) {
       const pct = Math.min(1, Math.max(0, window.scrollY / docHeight));
       scrollProgressEl.style.transform = `scaleX(${pct})`;
+    }
+    if (backToTopBtn) {
+      backToTopBtn.classList.toggle('is-visible', window.scrollY > 360);
     }
   }
 
@@ -1225,7 +1229,6 @@
   /* ------------------------------------------------------------------------
      8. Back to Top
      ------------------------------------------------------------------------ */
-  const backToTopBtn = document.getElementById('back-to-top');
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
