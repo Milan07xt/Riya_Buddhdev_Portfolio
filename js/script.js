@@ -770,6 +770,76 @@
   window.addEventListener('scroll', updateScrollEffects, { passive: true });
   window.addEventListener('resize', updateScrollEffects, { passive: true });
 
+  const cursorFollower = document.querySelector('[data-cursor-follower]');
+  const cursorMotionQuery = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  );
+
+  if (cursorFollower instanceof HTMLElement && cursorMotionQuery.matches) {
+    let cursorX = 0;
+    let cursorY = 0;
+    let cursorFrame = 0;
+
+    document.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse') return;
+        cursorX = event.clientX;
+        cursorY = event.clientY;
+
+        if (cursorFrame) return;
+        cursorFrame = window.requestAnimationFrame(() => {
+          cursorFollower.style.setProperty('--cursor-x', `${cursorX}px`);
+          cursorFollower.style.setProperty('--cursor-y', `${cursorY}px`);
+          cursorFollower.classList.add('is-visible');
+          cursorFrame = 0;
+        });
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerover',
+      (event) => {
+        if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+        cursorFollower.classList.toggle(
+          'is-interactive',
+          Boolean(event.target.closest('a, button, input, textarea, select, [role="button"]'))
+        );
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerout',
+      (event) => {
+        if (event.pointerType !== 'mouse' || event.relatedTarget) return;
+        cursorFollower.classList.remove('is-visible', 'is-interactive', 'is-pressed');
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'mouse') cursorFollower.classList.add('is-pressed');
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerup',
+      (event) => {
+        if (event.pointerType === 'mouse') cursorFollower.classList.remove('is-pressed');
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('blur', () => {
+      cursorFollower.classList.remove('is-visible', 'is-interactive', 'is-pressed');
+    });
+  }
+
   /* Pointer Spotlight, 3D Surface Tilt & Magnetic Pull */
   document
     .querySelectorAll('.editorial-card, .hero-bento-card')

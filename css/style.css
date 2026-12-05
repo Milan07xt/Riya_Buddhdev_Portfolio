@@ -984,14 +984,26 @@ textarea:focus-visible {
 }
 
 .footer-social-btn[data-icon-brand="linkedin"] .icon {
-  color: #70B5F9;
+  color: #0A66C2;
 }
 
 .footer-social-btn[data-icon-brand="github"] .icon {
-  color: #D0D7DE;
+  color: #24292F;
 }
 
 .footer-social-btn[data-icon-brand="email"] .icon {
+  color: #D44638;
+}
+
+[data-theme="dark"] .footer-social-btn[data-icon-brand="linkedin"] .icon {
+  color: #70B5F9;
+}
+
+[data-theme="dark"] .footer-social-btn[data-icon-brand="github"] .icon {
+  color: #D0D7DE;
+}
+
+[data-theme="dark"] .footer-social-btn[data-icon-brand="email"] .icon {
   color: #FF766D;
 }
 
@@ -1162,6 +1174,73 @@ textarea:focus-visible {
 .hero-scroll-cue:hover {
   color: var(--burgundy);
   transform: translateY(3px);
+}
+
+.cursor-follower {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-follower {
+    position: fixed;
+    z-index: 200;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(15, 118, 110, 0.56);
+    border-radius: 50%;
+    background: rgba(20, 184, 166, 0.1);
+    box-shadow: 0 0 22px rgba(20, 184, 166, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0)
+      translate(-50%, -50%) scale(0.82);
+    transition:
+      opacity 0.18s ease,
+      transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+    will-change: transform, opacity;
+  }
+
+  .cursor-follower::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--burgundy);
+    content: "";
+    transform: translate(-50%, -50%);
+  }
+
+  .cursor-follower.is-visible {
+    opacity: 1;
+    transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0)
+      translate(-50%, -50%) scale(1);
+  }
+
+  .cursor-follower.is-interactive {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+    box-shadow: 0 0 26px rgba(20, 184, 166, 0.3);
+    transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0)
+      translate(-50%, -50%) scale(1.35);
+  }
+
+  .cursor-follower.is-pressed {
+    transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0)
+      translate(-50%, -50%) scale(0.78);
+  }
+
+  [data-theme="dark"] .cursor-follower {
+    border-color: rgba(45, 212, 191, 0.64);
+    background: rgba(45, 212, 191, 0.12);
+    box-shadow: 0 0 24px rgba(45, 212, 191, 0.2);
+  }
 }
 
 /* Pointer Spotlight, 3D Tilt & Magnetic Pull */
@@ -2426,10 +2505,10 @@ a.contact-channel-item:hover {
 .site-footer {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(115deg, #0A1716 0%, #0D1B1A 55%, #102321 100%);
-  color: #B4C8C5;
+  background: linear-gradient(115deg, #E6F4F1 0%, #F1F8F6 55%, #DDF1EC 100%);
+  color: var(--text-body);
   padding-block: 3.5rem 2rem;
-  border-top: 1px solid rgba(20, 184, 166, 0.2);
+  border-top: 1px solid var(--border-strong);
 }
 
 .site-footer::before {
@@ -2462,7 +2541,7 @@ a.contact-channel-item:hover {
   justify-content: space-between;
   gap: 1.75rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid rgba(204, 251, 241, 0.14);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 .footer-brand {
@@ -2484,13 +2563,13 @@ a.contact-channel-item:hover {
   font-family: var(--font-serif);
   font-size: 1.45rem;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-main);
 }
 
 .footer-tagline {
   margin-top: 0.55rem;
   font-size: 0.86rem;
-  color: #2DD4BF;
+  color: var(--burgundy);
 }
 
 .footer-links {
@@ -2504,7 +2583,7 @@ a.contact-channel-item:hover {
 .footer-links a {
   position: relative;
   padding-block: 0.2rem;
-  color: #B4C8C5;
+  color: var(--text-body);
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -2524,7 +2603,7 @@ a.contact-channel-item:hover {
 
 .footer-links a:hover,
 .footer-links a:focus-visible {
-  color: #CCFBF1;
+  color: var(--burgundy);
 }
 
 .footer-links a:hover::after,
@@ -2546,9 +2625,9 @@ a.contact-channel-item:hover {
   width: 2.45rem;
   height: 2.45rem;
   border-radius: 50%;
-  border: 1px solid rgba(204, 251, 241, 0.22);
-  background: rgba(255, 255, 255, 0.06);
-  color: #CCFBF1;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-body);
   transition: transform 0.28s var(--ease-editorial), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -2633,7 +2712,7 @@ a.contact-channel-item:hover {
 
 .footer-copy {
   font-size: 0.84rem;
-  color: #7F9894;
+  color: var(--text-muted);
 }
 
 .back-to-top {
