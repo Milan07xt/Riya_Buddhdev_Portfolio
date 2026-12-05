@@ -7,8 +7,10 @@
 
   const DATA_STORAGE_KEY = 'riya_portfolio_cms_v1';
   const AUTH_STORAGE_KEY = 'riya_admin_session_v1';
+  const SUPABASE_CONFIG = (/** @type {any} */ (window)).PortfolioSupabaseConfig || {};
+  const PORTFOLIO_ROW_KEY = 'portfolio';
 
-  /** Static admin credentials for this client-side admin portal */
+  /** Local-development credentials used only when cloud sync is unconfigured. */
   const DEMO_CREDENTIALS = {
     username: '_riya_2805_',
     password: 'Riya_2805_',
@@ -225,6 +227,117 @@
     }
   }
 
+  function isCloudConfigured() {
+    return Boolean(
+      typeof SUPABASE_CONFIG.url === 'string' &&
+      SUPABASE_CONFIG.url.trim() &&
+      typeof SUPABASE_CONFIG.anonKey === 'string' &&
+      SUPABASE_CONFIG.anonKey.trim()
+    );
+  }
+
+  function getStorageStatus() {
+    return isCloudConfigured() ? 'supabase' : 'local';
+  }
+
+  function getSupabaseUrl(path) {
+    return `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}${path}`;
+  }
+
+  function getStoredAdminSession() {
+    try {
+      const raw =
+        sessionStorage.getItem(AUTH_STORAGE_KEY) ||
+        localStorage.getItem(AUTH_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function storeAdminSession(session, remember) {
+    const payload = JSON.stringify(session);
+    try {
+      if (remember) {
+        localStorage.setItem(AUTH_STORAGE_KEY, payload);
+        sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      } else {
+        sessionStorage.setItem(AUTH_STORAGE_KEY, payload);
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+    } catch (error) {
+      throw new Error('Could not save the admin session in this browser.');
+    }
+  }
+
+  async function supabaseRequest(path, options = {}) {
+    const response = await fetch(getSupabaseUrl(path), {
+      ...options,
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        ...(options.headers || {}),
+      },
+    });
+    if (!response.ok) {
+      let detail = '';
+      try {
+        const body = await response.json();
+        detail = body.message || body.msg || body.error_description || body.error || '';
+      } catch {
+        detail = '';
+      }
+      throw new Error(detail || `Supabase request failed (${response.status}).`);
+    }
+    const body = await response.text();
+    return body ? JSON.parse(body) : null;
+  }
+
+  async function getValidAdminSession() {
+    const session = getStoredAdminSession();
+    if (!session || !session.access_token) {
+      throw new Error('Sign in with your Supabase admin account before saving.');
+    }
+
+    if (Number(session.expires_at) > Date.now() / 1000 + 30) return session;
+    if (!session.refresh_token) {
+      logoutAdmin();
+      throw new Error('Your admin session expired. Sign in again.');
+    }
+
+    const refreshed = await supabaseRequest('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+    });
+    const nextSession = {
+      ...refreshed,
+      authenticated: true,
+      username: refreshed.user && refreshed.user.email,
+      expires_at: refreshed.expires_at || Date.now() / 1000 + refreshed.expires_in,
+    };
+    storeAdminSession(nextSession, Boolean(localStorage.getItem(AUTH_STORAGE_KEY)));
+    return nextSession;
+  }
+
+  async function initializePortfolioData() {
+    if (!isCloudConfigured()) return loadPortfolioData();
+
+    const rows = await supabaseRequest(
+      `/rest/v1/portfolio_content?key=eq.${encodeURIComponent(PORTFOLIO_ROW_KEY)}&select=data&limit=1`
+    );
+    const normalized =
+      Array.isArray(rows) && rows.length && rows[0].data
+        ? mergeWithDefaults(rows[0].data)
+        : createDefaultData();
+    const serialized = JSON.stringify(normalized);
+    if (localStorage.getItem(DATA_STORAGE_KEY) !== serialized) {
+      localStorage.setItem(DATA_STORAGE_KEY, serialized);
+      window.dispatchEvent(new CustomEvent('portfolio-data-updated', { detail: normalized }));
+    }
+    return normalized;
+  }
+
   function hasCustomPortfolioData() {
     try {
       return Boolean(localStorage.getItem(DATA_STORAGE_KEY));
@@ -234,23 +347,41 @@
   }
 
   /** @param {any} data */
-  function savePortfolioData(data) {
+  async function savePortfolioData(data) {
     const normalized = mergeWithDefaults(data);
+    if (isCloudConfigured()) {
+      const session = await getValidAdminSession();
+      await supabaseRequest('/rest/v1/portfolio_content?on_conflict=key', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify({
+          key: PORTFOLIO_ROW_KEY,
+          data: normalized,
+          updated_at: new Date().toISOString(),
+        }),
+      });
+    }
     try {
       localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(normalized));
-      return true;
-    } catch {
-      return false;
+    } catch (error) {
+      throw new Error(
+        isCloudConfigured()
+          ? 'Cloud save succeeded, but the local browser cache could not be updated.'
+          : 'Could not save changes in this browser. Check browser storage and try again.'
+      );
     }
+    window.dispatchEvent(new CustomEvent('portfolio-data-updated', { detail: normalized }));
+    return { ok: true, source: getStorageStatus() };
   }
 
-  function resetPortfolioData() {
-    try {
-      localStorage.removeItem(DATA_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-    return createDefaultData();
+  async function resetPortfolioData() {
+    const defaults = createDefaultData();
+    await savePortfolioData(defaults);
+    return defaults;
   }
 
   /**
@@ -266,23 +397,13 @@
   }
 
   function isAdminAuthenticated() {
-    try {
-      const raw = sessionStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!raw) return false;
-      const session = JSON.parse(raw);
-      return Boolean(session && session.authenticated === true && session.username);
-    } catch {
-      return false;
-    }
+    const session = getStoredAdminSession();
+    if (!session || session.authenticated !== true || !session.username) return false;
+    return !isCloudConfigured() || Number(session.expires_at) > Date.now() / 1000;
   }
 
   function getAdminSession() {
-    try {
-      const raw = sessionStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem(AUTH_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
+    return getStoredAdminSession();
   }
 
   /**
@@ -290,9 +411,34 @@
    * @param {string} password
    * @param {boolean} [remember]
    */
-  function loginAdmin(username, password, remember = false) {
+  async function loginAdmin(username, password, remember = false) {
     const cleanUser = String(username || '').trim();
     const cleanPass = String(password || '');
+    if (isCloudConfigured()) {
+      try {
+        const response = await supabaseRequest('/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleanUser, password: cleanPass }),
+        });
+        storeAdminSession(
+          {
+            ...response,
+            authenticated: true,
+            username: response.user && response.user.email,
+            expires_at: response.expires_at || Date.now() / 1000 + response.expires_in,
+          },
+          remember
+        );
+        return { ok: true };
+      } catch (error) {
+        return {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Supabase sign-in failed.',
+        };
+      }
+    }
+
     if (
       cleanUser === DEMO_CREDENTIALS.username &&
       cleanPass === DEMO_CREDENTIALS.password
@@ -318,11 +464,18 @@
   }
 
   function logoutAdmin() {
+    const session = getStoredAdminSession();
     try {
       sessionStorage.removeItem(AUTH_STORAGE_KEY);
       localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {
       // Ignore storage errors
+    }
+    if (isCloudConfigured() && session && session.access_token) {
+      supabaseRequest('/auth/v1/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }).catch((error) => console.error('Could not revoke Supabase admin session:', error));
     }
   }
 
@@ -330,7 +483,10 @@
     DEMO_CREDENTIALS,
     createDefaultData,
     loadPortfolioData,
+    initializePortfolioData,
     hasCustomPortfolioData,
+    isCloudConfigured,
+    getStorageStatus,
     savePortfolioData,
     resetPortfolioData,
     slugify,

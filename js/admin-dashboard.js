@@ -2,7 +2,7 @@
    Riya Buddhdev Portfolio — Admin Dashboard CRUD Controller
    ========================================================================== */
 
-(() => {
+(async () => {
   'use strict';
 
   const store = (/** @type {any} */ (window)).PortfolioStore;
@@ -13,6 +13,15 @@
 
   /** @type {Record<string, any>} */
   let portfolioData = store.loadPortfolioData();
+  let cloudLoadError = '';
+  if (store.isCloudConfigured()) {
+    try {
+      portfolioData = await store.initializePortfolioData();
+    } catch (error) {
+      cloudLoadError = error instanceof Error ? error.message : 'Could not load Supabase data.';
+      console.error('Could not load Supabase portfolio data:', error);
+    }
+  }
 
   /* ------------------------------------------------------------------------
      Theme & Session Controls
@@ -268,15 +277,43 @@
   }
 
   /** @param {string} message */
-  function commitChange(message) {
-    if (!store.savePortfolioData(portfolioData)) {
-      showToast('Could not save changes. Check browser storage and try again.');
+  async function commitChange(message) {
+    if (cloudLoadError) {
+      showToast('Cannot save until live portfolio data loads successfully. Reload the dashboard and try again.');
       return;
     }
-    updateCounters();
-    renderAllCollections();
-    showToast(message);
+    try {
+      const result = await store.savePortfolioData(portfolioData);
+      updateCounters();
+      renderAllCollections();
+      showToast(
+        result.source === 'local'
+          ? `${message} Saved in this browser only.`
+          : `${message} Synced to Supabase.`
+      );
+    } catch (error) {
+      portfolioData = store.loadPortfolioData();
+      populateProfileForm();
+      populateAboutForm();
+      populateContactForm();
+      updateCounters();
+      renderAllCollections();
+      showToast(error instanceof Error ? `Save failed: ${error.message}` : 'Save failed.');
+    }
   }
+
+  const storageStatusEl = document.getElementById('storage-status');
+  if (storageStatusEl) {
+    if (cloudLoadError || !store.isCloudConfigured()) {
+      storageStatusEl.classList.add('admin-sync-status--warning');
+    }
+    storageStatusEl.textContent = cloudLoadError
+      ? `Supabase is configured, but live data could not be loaded: ${cloudLoadError}`
+      : store.isCloudConfigured()
+        ? 'Supabase is configured. Portfolio edits sync to the shared live data store.'
+        : 'Local-only mode: edits are saved in this browser and will not sync to the live site. See SUPABASE_SETUP.md.';
+  }
+  if (cloudLoadError) showToast(`Could not load live data: ${cloudLoadError}`);
 
   /* ------------------------------------------------------------------------
      1. Profile & Hero Update Form
@@ -815,14 +852,22 @@
 
   const resetBtn = document.getElementById('reset-defaults-btn');
   if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      portfolioData = store.resetPortfolioData();
-      populateProfileForm();
-      populateAboutForm();
-      populateContactForm();
-      updateCounters();
-      renderAllCollections();
-      showToast('Portfolio restored to default entries.');
+    resetBtn.addEventListener('click', async () => {
+      if (cloudLoadError) {
+        showToast('Cannot reset until live portfolio data loads successfully. Reload the dashboard and try again.');
+        return;
+      }
+      try {
+        portfolioData = await store.resetPortfolioData();
+        populateProfileForm();
+        populateAboutForm();
+        populateContactForm();
+        updateCounters();
+        renderAllCollections();
+        showToast('Portfolio restored to default entries.');
+      } catch (error) {
+        showToast(error instanceof Error ? `Reset failed: ${error.message}` : 'Reset failed.');
+      }
     });
   }
 

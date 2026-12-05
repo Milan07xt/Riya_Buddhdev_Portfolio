@@ -154,6 +154,32 @@
   background: rgba(239, 68, 68, 0.14);
 }
 
+.admin-sync-status {
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  background: rgba(15, 118, 110, 0.08);
+  color: #115E59;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin-sync-status--warning {
+  border-color: rgba(180, 83, 9, 0.3);
+  background: rgba(180, 83, 9, 0.08);
+  color: #92400E;
+}
+
+[data-theme="dark"] .admin-sync-status {
+  color: #99F6E4;
+  background: rgba(45, 212, 191, 0.12);
+}
+
+[data-theme="dark"] .admin-sync-status--warning {
+  color: #FCD34D;
+  background: rgba(245, 158, 11, 0.14);
+}
+
 /* ==========================================================================
    Admin Dashboard Shell
    ========================================================================== */

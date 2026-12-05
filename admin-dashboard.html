@@ -109,6 +109,7 @@
 
     <!-- Main Dashboard Panels -->
     <main class="admin-content">
+      <div id="storage-status" class="admin-sync-status" role="status"></div>
       <!-- Live Summary Strip -->
       <section class="admin-stats-grid" aria-label="Content counts">
         <div class="editorial-card admin-stat-card">
@@ -139,7 +140,7 @@
           <div class="admin-card-header">
             <div>
               <h1 id="profile-panel-title" class="admin-card-title">Manage Profile &amp; Hero</h1>
-              <p class="admin-card-sub">Changes save to this browser and appear on the portfolio after it reloads.</p>
+              <p class="admin-card-sub">Changes sync to Supabase when configured, then appear on the portfolio.</p>
             </div>
           </div>
 
@@ -297,7 +298,7 @@
           <div class="admin-card-header">
             <div>
               <h1 id="about-panel-title" class="admin-card-title">Manage About Section</h1>
-              <p class="admin-card-sub">Changes save to this browser and appear on the portfolio after it reloads.</p>
+              <p class="admin-card-sub">Changes sync to Supabase when configured, then appear on the portfolio.</p>
             </div>
           </div>
 
@@ -369,7 +370,7 @@
           <div class="admin-card-header">
             <div>
               <h1 id="contact-panel-title" class="admin-card-title">Manage Contact Section</h1>
-              <p class="admin-card-sub">Changes save to this browser and appear on the portfolio after it reloads.</p>
+              <p class="admin-card-sub">Changes sync to Supabase when configured, then appear on the portfolio.</p>
             </div>
           </div>
 
@@ -799,6 +800,7 @@
 
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
 
+  <script src="js/supabase-config.js"></script>
   <script src="js/portfolio-store.js"></script>
   <script src="js/admin-dashboard.js"></script>
 </body>

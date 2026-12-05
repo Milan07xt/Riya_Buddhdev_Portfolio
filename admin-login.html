@@ -64,19 +64,20 @@
       <p class="admin-login-subtitle">
         Insert, update, or remove portfolio projects, skills, experience, education, and certificates.
       </p>
+      <div id="storage-notice" class="admin-sync-status" role="status"></div>
 
       <form id="admin-login-form" class="admin-login-form" novalidate>
         <div id="login-error" class="admin-alert" role="alert" style="display: none"></div>
 
         <div>
-          <label for="login-username" class="form-label">Username</label>
+          <label for="login-username" class="form-label">Admin Email</label>
           <input
             id="login-username"
             name="username"
-            type="text"
+            type="email"
             autocomplete="username"
             required
-            placeholder="Enter admin username"
+            placeholder="Enter admin email"
             class="form-input"
           />
         </div>
@@ -123,6 +124,7 @@
     </section>
   </main>
 
+  <script src="js/supabase-config.js"></script>
   <script src="js/portfolio-store.js"></script>
   <script>
     (() => {
@@ -161,8 +163,29 @@
       const passwordEl = document.getElementById('login-password');
       const rememberEl = document.getElementById('login-remember');
       const errorEl = document.getElementById('login-error');
+      const storageNoticeEl = document.getElementById('storage-notice');
       const formEl = document.getElementById('admin-login-form');
       const togglePassBtn = document.getElementById('toggle-password-btn');
+
+      if (window.PortfolioStore) {
+        const cloudConfigured = window.PortfolioStore.isCloudConfigured();
+        const usernameLabel = document.querySelector('label[for="login-username"]');
+        if (usernameEl instanceof HTMLInputElement) {
+          usernameEl.type = cloudConfigured ? 'email' : 'text';
+          usernameEl.placeholder = cloudConfigured ? 'Enter admin email' : 'Enter admin username';
+        }
+        if (usernameLabel) {
+          usernameLabel.textContent = cloudConfigured ? 'Admin Email' : 'Admin Username';
+        }
+        if (storageNoticeEl && !cloudConfigured) {
+          storageNoticeEl.classList.add('admin-sync-status--warning');
+          storageNoticeEl.textContent =
+            'Cloud sync is not configured. Changes stay in this browser; see SUPABASE_SETUP.md to enable live sync.';
+        } else if (storageNoticeEl) {
+          storageNoticeEl.textContent =
+            'Sign in with the admin account created in your Supabase project.';
+        }
+      }
 
       if (togglePassBtn && passwordEl instanceof HTMLInputElement) {
         togglePassBtn.addEventListener('click', () => {
@@ -174,13 +197,13 @@
       }
 
       if (formEl instanceof HTMLFormElement) {
-        formEl.addEventListener('submit', (event) => {
+        formEl.addEventListener('submit', async (event) => {
           event.preventDefault();
           if (!window.PortfolioStore) return;
           const user = usernameEl instanceof HTMLInputElement ? usernameEl.value : '';
           const pass = passwordEl instanceof HTMLInputElement ? passwordEl.value : '';
           const remember = rememberEl instanceof HTMLInputElement ? rememberEl.checked : false;
-          const res = window.PortfolioStore.loginAdmin(user, pass, remember);
+          const res = await window.PortfolioStore.loginAdmin(user, pass, remember);
           if (res.ok) {
             window.location.href = 'admin-dashboard.html';
           } else if (errorEl) {

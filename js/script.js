@@ -9,7 +9,7 @@
      Portfolio Structured Data & Optional Shared CMS Hydration
      ------------------------------------------------------------------------ */
   const store = (/** @type {any} */ (window)).PortfolioStore || null;
-  const cmsData = store ? store.loadPortfolioData() : null;
+  let cmsData = store ? store.loadPortfolioData() : null;
 
   /** @param {unknown} value */
   function escapeHtml(value) {
@@ -539,6 +539,39 @@
   }
 
   hydratePortfolioFromStore();
+
+  function applyPortfolioData(data) {
+    cmsData = data;
+    Object.keys(PROJECTS).forEach((id) => delete PROJECTS[id]);
+    Object.assign(PROJECTS, buildIndexedMap(cmsData.projects));
+    Object.keys(CERTIFICATES).forEach((id) => delete CERTIFICATES[id]);
+    Object.assign(CERTIFICATES, buildIndexedMap(cmsData.certificates));
+    hydratePortfolioFromStore();
+  }
+
+  if (store) {
+    window.addEventListener('portfolio-data-updated', (event) => {
+      const updatedData = event instanceof CustomEvent ? event.detail : null;
+      if (updatedData) applyPortfolioData(updatedData);
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'riya_portfolio_cms_v1') {
+        applyPortfolioData(store.loadPortfolioData());
+      }
+    });
+
+    if (store.isCloudConfigured()) {
+      const refreshPortfolio = () => {
+        store.initializePortfolioData().catch((error) => {
+          console.error('Could not refresh Supabase portfolio data:', error);
+        });
+      };
+      window.addEventListener('focus', refreshPortfolio);
+      window.setInterval(refreshPortfolio, 60000);
+      refreshPortfolio();
+    }
+  }
 
   /* ------------------------------------------------------------------------
      1. Light / Dark Theme Toggle
