@@ -141,7 +141,11 @@
     return RECRUITER_COPY_REWRITES.get(text) || text;
   }
 
-  function captureSkillIconsFromDom() {
+  /** @type {Record<string, string> | null} */
+  let INITIAL_SKILL_ICON_MAP = null;
+
+  function getSkillIconMap() {
+    if (INITIAL_SKILL_ICON_MAP) return INITIAL_SKILL_ICON_MAP;
     /** @type {Record<string, string>} */
     const iconMap = {};
     document.querySelectorAll('.skills-dashboard .skill-tile').forEach((tile) => {
@@ -151,14 +155,40 @@
         iconMap[(nameEl.textContent || '').trim().toLowerCase()] = boxEl.innerHTML;
       }
     });
-    return iconMap;
+    INITIAL_SKILL_ICON_MAP = iconMap;
+    return INITIAL_SKILL_ICON_MAP;
   }
 
-  function hydratePortfolioFromStore() {
-    if (!store || !cmsData || !store.hasCustomPortfolioData()) return;
+  /** @param {string} name */
+  function getInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'RB';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+
+  /** @param {boolean} [force] */
+  function hydratePortfolioFromStore(force = false) {
+    if (!store || !cmsData || (!force && !store.hasCustomPortfolioData())) return;
 
     const { profile, skills, projects, experiences, educations, certificates } = cmsData;
-    const skillIconMap = captureSkillIconsFromDom();
+    const skillIconMap = getSkillIconMap();
+    const safeName = String(profile.name || 'Riya Buddhdev').trim();
+    const safeRole = String(profile.role || 'Software Developer').trim();
+
+    document.title = `${safeName} | ${safeRole}`;
+    document.querySelectorAll('.brand-name, .footer-brand-name').forEach((el) => {
+      el.textContent = safeName;
+    });
+    document.querySelectorAll('.brand-mark').forEach((el) => {
+      el.textContent = getInitials(safeName);
+    });
+    const footerCopy = document.querySelector('.footer-copy');
+    if (footerCopy) {
+      footerCopy.textContent = `© 2026 ${safeName}. All rights reserved.`;
+    }
+    const certRecipient = document.querySelector('.cert-modal-recipient strong');
+    if (certRecipient) certRecipient.textContent = safeName;
 
     // 1. Hero, About, and Contact profile content
     const setText = (id, value) => {
@@ -626,6 +656,8 @@
         .join('') || '<li class="recruiter-empty-state">No certificates listed</li>';
     }
 
+    const resumeHeading = document.getElementById('resume-modal-heading');
+    if (resumeHeading) resumeHeading.textContent = `${profile.name} — Resume`;
     const resumeName = document.querySelector('.resume-box-name');
     if (resumeName) resumeName.textContent = profile.name;
     const resumeRole = document.querySelector('.resume-box-role');
@@ -651,30 +683,65 @@
         )
         .join('')}`;
     }
+
+    const resumeSkillsWrap = document.querySelector('#resume-modal .tech-badges');
+    if (resumeSkillsWrap) {
+      resumeSkillsWrap.innerHTML = skills
+        .map((/** @type {any} */ skill) => `<span class="tech-badge">${escapeHtml(skill.name)}</span>`)
+        .join('');
+    }
   }
 
+  getSkillIconMap();
   hydratePortfolioFromStore();
 
+  let lastAppliedSnapshot = JSON.stringify(cmsData || {});
+
+  /** @param {any} data */
   function applyPortfolioData(data) {
+    if (!data) return;
+    const serialized = JSON.stringify(data);
+    if (serialized === lastAppliedSnapshot) return;
+    lastAppliedSnapshot = serialized;
     cmsData = data;
     Object.keys(PROJECTS).forEach((id) => delete PROJECTS[id]);
     Object.assign(PROJECTS, buildIndexedMap(cmsData.projects));
     Object.keys(CERTIFICATES).forEach((id) => delete CERTIFICATES[id]);
     Object.assign(CERTIFICATES, buildIndexedMap(cmsData.certificates));
-    hydratePortfolioFromStore();
+    hydratePortfolioFromStore(true);
+    applyActiveSkillFilter();
+    bindInteractiveSurfaces();
   }
 
   if (store) {
+    const syncLatestFromStore = () => applyPortfolioData(store.loadPortfolioData());
+
     window.addEventListener('portfolio-data-updated', (event) => {
       const updatedData = event instanceof CustomEvent ? event.detail : null;
       if (updatedData) applyPortfolioData(updatedData);
     });
 
     window.addEventListener('storage', (event) => {
-      if (event.key === 'riya_portfolio_cms_v1') {
-        applyPortfolioData(store.loadPortfolioData());
+      if (event.key === 'riya_portfolio_cms_v1' || event.key === null) {
+        syncLatestFromStore();
       }
     });
+
+    window.addEventListener('focus', syncLatestFromStore);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncLatestFromStore();
+    });
+
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        const syncChannel = new BroadcastChannel('riya_portfolio_sync');
+        syncChannel.addEventListener('message', (event) => {
+          if (event.data) applyPortfolioData(event.data);
+        });
+      }
+    } catch {
+      // Ignore BroadcastChannel restriction
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -988,39 +1055,45 @@
   }
 
   /* Pointer Spotlight, 3D Surface Tilt & Magnetic Pull */
-  document
-    .querySelectorAll('.editorial-card, .hero-bento-card')
-    .forEach((card) => {
-      if (!(card instanceof HTMLElement)) return;
-      card.classList.add('spotlight-card');
-      card.addEventListener('pointermove', (event) => {
-        if (!(event instanceof PointerEvent)) return;
-        const rect = card.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
-        card.style.setProperty('--mx', `${x.toFixed(1)}%`);
-        card.style.setProperty('--my', `${y.toFixed(1)}%`);
+  function bindInteractiveSurfaces() {
+    document
+      .querySelectorAll('.editorial-card, .hero-bento-card')
+      .forEach((card) => {
+        if (!(card instanceof HTMLElement) || card.dataset.spotlightBound === '1') return;
+        card.dataset.spotlightBound = '1';
+        card.classList.add('spotlight-card');
+        card.addEventListener('pointermove', (event) => {
+          if (!(event instanceof PointerEvent)) return;
+          const rect = card.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+          card.style.setProperty('--my', `${y.toFixed(1)}%`);
+        });
       });
-    });
 
-  document
-    .querySelectorAll('.project-browser-frame, .hero-bento-card, .about-mat')
-    .forEach((surface) => {
-      if (!(surface instanceof HTMLElement)) return;
-      surface.classList.add('tilt-surface');
-      surface.addEventListener('pointermove', (event) => {
-        if (!(event instanceof PointerEvent)) return;
-        const rect = surface.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width - 0.5;
-        const py = (event.clientY - rect.top) / rect.height - 0.5;
-        surface.style.setProperty('--rx', `${(-py * 5).toFixed(2)}deg`);
-        surface.style.setProperty('--ry', `${(px * 6).toFixed(2)}deg`);
+    document
+      .querySelectorAll('.project-browser-frame, .hero-bento-card, .about-mat')
+      .forEach((surface) => {
+        if (!(surface instanceof HTMLElement) || surface.dataset.tiltBound === '1') return;
+        surface.dataset.tiltBound = '1';
+        surface.classList.add('tilt-surface');
+        surface.addEventListener('pointermove', (event) => {
+          if (!(event instanceof PointerEvent)) return;
+          const rect = surface.getBoundingClientRect();
+          const px = (event.clientX - rect.left) / rect.width - 0.5;
+          const py = (event.clientY - rect.top) / rect.height - 0.5;
+          surface.style.setProperty('--rx', `${(-py * 5).toFixed(2)}deg`);
+          surface.style.setProperty('--ry', `${(px * 6).toFixed(2)}deg`);
+        });
+        surface.addEventListener('pointerleave', () => {
+          surface.style.setProperty('--rx', '0deg');
+          surface.style.setProperty('--ry', '0deg');
+        });
       });
-      surface.addEventListener('pointerleave', () => {
-        surface.style.setProperty('--rx', '0deg');
-        surface.style.setProperty('--ry', '0deg');
-      });
-    });
+  }
+
+  bindInteractiveSurfaces();
 
   document
     .querySelectorAll('.btn-primary, .social-pill, .back-to-top')
@@ -1045,32 +1118,38 @@
      ------------------------------------------------------------------------ */
   const skillFilterBtns = document.querySelectorAll('[data-skill-filter]');
 
+  /** @param {string} [explicitFilter] */
+  function applyActiveSkillFilter(explicitFilter) {
+    const activeBtn = document.querySelector('[data-skill-filter].active');
+    const filter = explicitFilter || (activeBtn ? activeBtn.getAttribute('data-skill-filter') : 'all') || 'all';
+    const skillCategoryCards = document.querySelectorAll('[data-skill-category]');
+
+    skillFilterBtns.forEach((b) => {
+      const isActive = (b.getAttribute('data-skill-filter') || 'all') === filter;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-selected', String(isActive));
+    });
+
+    skillCategoryCards.forEach((card) => {
+      const cat = card.getAttribute('data-skill-category');
+      const show = filter === 'all' || cat === filter;
+      card.classList.remove('skill-filter-enter');
+      card.classList.toggle('is-hidden', !show);
+      card.classList.toggle('is-filtered-single', show && filter !== 'all');
+    });
+
+    requestAnimationFrame(() => {
+      skillCategoryCards.forEach((card) => {
+        if (!card.classList.contains('is-hidden')) {
+          card.classList.add('skill-filter-enter');
+        }
+      });
+    });
+  }
+
   skillFilterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-skill-filter') || 'all';
-      const skillCategoryCards = document.querySelectorAll('[data-skill-category]');
-
-      skillFilterBtns.forEach((b) => {
-        const isActive = b === btn;
-        b.classList.toggle('active', isActive);
-        b.setAttribute('aria-selected', String(isActive));
-      });
-
-      skillCategoryCards.forEach((card) => {
-        const cat = card.getAttribute('data-skill-category');
-        const show = filter === 'all' || cat === filter;
-        card.classList.remove('skill-filter-enter');
-        card.classList.toggle('is-hidden', !show);
-        card.classList.toggle('is-filtered-single', show && filter !== 'all');
-      });
-
-      requestAnimationFrame(() => {
-        skillCategoryCards.forEach((card) => {
-          if (!card.classList.contains('is-hidden')) {
-            card.classList.add('skill-filter-enter');
-          }
-        });
-      });
+      applyActiveSkillFilter(btn.getAttribute('data-skill-filter') || 'all');
     });
   });
 
@@ -1226,28 +1305,31 @@
 
       contactForm.style.display = 'none';
       if (contactSuccessText) {
-        contactSuccessText.textContent = `Thank you, ${senderName}. Your message for Riya Buddhdev has been recorded in this session preview.`;
+        const recipientName = cmsData && cmsData.profile ? cmsData.profile.name : 'Riya Buddhdev';
+        contactSuccessText.textContent = `Thank you, ${senderName}. Your message for ${recipientName} has been recorded in this session preview.`;
       }
       if (contactSuccess) contactSuccess.style.display = 'block';
     });
   }
 
-  /* Inline Contact Studio Form & Topic Chips */
+  /* Inline Contact Studio Form & Topic Chips (delegated to support live CMS updates) */
   const inlineForm = document.getElementById('inline-contact-form');
   const inlineSuccess = document.getElementById('inline-contact-success');
   const inlineSuccessText = document.getElementById('inline-contact-success-text');
   const inlineResetBtn = document.getElementById('inline-contact-reset');
   const focusContactBtn = document.getElementById('focus-contact-form');
-  const topicChips = document.querySelectorAll('[data-topic-chip]');
   const activeTopicChip = document.querySelector('[data-topic-chip].active') || document.querySelector('[data-topic-chip]');
   let selectedTopic = activeTopicChip
     ? activeTopicChip.getAttribute('data-topic-chip') || 'General Inquiry'
     : 'General Inquiry';
 
-  topicChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      selectedTopic = chip.getAttribute('data-topic-chip') || 'Internship / Role';
-      topicChips.forEach((c) => c.classList.toggle('active', c === chip));
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const chip = target ? target.closest('[data-topic-chip]') : null;
+    if (!chip) return;
+    selectedTopic = chip.getAttribute('data-topic-chip') || 'Internship / Role';
+    document.querySelectorAll('[data-topic-chip]').forEach((c) => {
+      c.classList.toggle('active', c === chip);
     });
   });
 
@@ -1270,7 +1352,9 @@
       inlineForm.style.display = 'none';
       if (inlineSuccessText) {
         const recipientName = cmsData && cmsData.profile ? cmsData.profile.name : 'Riya Buddhdev';
-        inlineSuccessText.textContent = `Thank you, ${senderName}. Your "${selectedTopic}" message for ${recipientName} has been prepared in this session preview.`;
+        const activeChipEl = document.querySelector('[data-topic-chip].active');
+        const activeTopic = activeChipEl ? activeChipEl.getAttribute('data-topic-chip') || selectedTopic : selectedTopic;
+        inlineSuccessText.textContent = `Thank you, ${senderName}. Your "${activeTopic}" message for ${recipientName} has been prepared in this session preview.`;
       }
       if (inlineSuccess) inlineSuccess.style.display = 'block';
     });
@@ -1363,11 +1447,15 @@
 </body>
 </html>`;
 
+      const fileSlug = String(liveData.profile.name || 'Portfolio')
+        .trim()
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'Portfolio';
       const blob = new Blob([resumeHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'Riya_Buddhdev_Resume.html';
+      link.download = `${fileSlug}_Resume.html`;
       document.body.appendChild(link);
       link.click();
       link.remove();

@@ -7,6 +7,21 @@
 
   const DATA_STORAGE_KEY = 'riya_portfolio_cms_v1';
   const AUTH_STORAGE_KEY = 'riya_admin_session_v1';
+  const SYNC_CHANNEL_NAME = 'riya_portfolio_sync';
+
+  /** @param {Record<string, any>} payload */
+  function broadcastUpdate(payload) {
+    window.dispatchEvent(new CustomEvent('portfolio-data-updated', { detail: payload }));
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        const channel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+        channel.postMessage(payload);
+        channel.close();
+      }
+    } catch {
+      // Ignore BroadcastChannel unavailability (e.g. restricted contexts)
+    }
+  }
 
   /** Local admin credentials for this client-side admin portal. */
   const DEMO_CREDENTIALS = {
@@ -259,7 +274,7 @@
     } catch {
       throw new Error('Could not save changes in this browser. Check browser storage and try again.');
     }
-    window.dispatchEvent(new CustomEvent('portfolio-data-updated', { detail: normalized }));
+    broadcastUpdate(normalized);
     return { ok: true, source: 'local' };
   }
 
@@ -270,7 +285,7 @@
       // Ignore storage errors
     }
     const defaults = createDefaultData();
-    window.dispatchEvent(new CustomEvent('portfolio-data-updated', { detail: defaults }));
+    broadcastUpdate(defaults);
     return defaults;
   }
 
