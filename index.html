@@ -1388,7 +1388,7 @@
     </div>
   </div>
 
-  <!-- Recruiter Mode Pop-Up Menu Dialog Box -->
+  <!-- Recruiter Mode Pop-Up Dossier Dialog Box -->
   <div id="recruiter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recruiter-modal-heading">
     <div class="modal-dialog recruiter-modal-dialog">
       <header class="recruiter-modal-header">
@@ -1400,17 +1400,22 @@
             data-profile-image
           />
           <div class="recruiter-profile-copy">
-          <span class="recruiter-status-pill">
-            <span class="recruiter-dot" aria-hidden="true"></span>
-              <span>Recruiter Mode</span>
-          </span>
+            <span class="recruiter-status-pill">
+              <span class="recruiter-dot" aria-hidden="true"></span>
+              <span>Recruiter Dossier</span>
+            </span>
             <h3 id="recruiter-modal-heading" class="recruiter-modal-title">Riya Buddhdev</h3>
             <p id="recruiter-modal-role" class="recruiter-modal-subtitle">
               Software Developer &amp; Problem Solver
             </p>
-            <p id="recruiter-modal-availability" class="recruiter-modal-availability">
-              Open to Software &amp; Internship Roles
-            </p>
+            <div class="recruiter-meta-pills">
+              <span id="recruiter-modal-availability" class="recruiter-meta-chip">
+                Open to Software &amp; Intern Roles
+              </span>
+              <span class="recruiter-meta-chip recruiter-meta-chip--subtle">
+                Remote &amp; On-site Ready
+              </span>
+            </div>
           </div>
         </div>
         <button type="button" data-close-modal class="modal-close recruiter-modal-close" aria-label="Close Recruiter Mode dialog">
@@ -1422,18 +1427,45 @@
       </header>
 
       <div class="recruiter-modal-content">
-        <blockquote class="recruiter-summary">
-          <span class="recruiter-summary-mark" aria-hidden="true">&ldquo;</span>
+        <div class="recruiter-summary">
+          <span class="recruiter-summary-label">Executive Brief</span>
           <p id="recruiter-summary-text">
-            Analytical problem-solving paired with thoughtful interface design, maintainable code, and a focus on dependable digital products.
+            Bachelor of Computer Applications developer with hands-on internship experience delivering clean UI modules, structured debugging workflows, and full-stack web applications.
           </p>
-        </blockquote>
+        </div>
+
+        <div class="recruiter-kpi-strip">
+          <div class="recruiter-kpi-card">
+            <span class="recruiter-kpi-label">Latest Role</span>
+            <strong id="recruiter-experience-value" class="recruiter-kpi-val">Intern — Software Developer</strong>
+            <span id="recruiter-experience-period" class="recruiter-kpi-sub">ABC Tech Solutions (2025 — 2026)</span>
+          </div>
+          <div class="recruiter-kpi-card">
+            <span class="recruiter-kpi-label">Education</span>
+            <strong id="recruiter-education-value" class="recruiter-kpi-val">BCA — Noble University</strong>
+            <span id="recruiter-education-period" class="recruiter-kpi-sub">2023 — 2026</span>
+          </div>
+          <div class="recruiter-kpi-card">
+            <span class="recruiter-kpi-label">Shipped Work</span>
+            <strong id="recruiter-builds-stat" class="recruiter-kpi-val">5+ Completed Builds</strong>
+            <span id="recruiter-years-stat" class="recruiter-kpi-sub">2+ Years Coding Practice</span>
+          </div>
+          <div class="recruiter-kpi-card">
+            <span class="recruiter-kpi-label">Credentials</span>
+            <strong id="recruiter-certificate-count" class="recruiter-kpi-val">3 Verified Certificates</strong>
+            <span class="recruiter-kpi-sub">Python, Web Dev &amp; Data Science</span>
+          </div>
+        </div>
 
         <div class="recruiter-details-grid">
           <section class="recruiter-info-card" aria-labelledby="recruiter-skills-heading">
-            <h4 id="recruiter-skills-heading" class="recruiter-card-heading">
-              <span aria-hidden="true">&lt;/&gt;</span> Core Skills
-            </h4>
+            <div class="recruiter-card-heading-row">
+              <h4 id="recruiter-skills-heading" class="recruiter-card-heading">
+                <span aria-hidden="true">&lt;/&gt;</span>
+                <span>Technical Stack</span>
+              </h4>
+              <span class="recruiter-card-badge">Core Skills</span>
+            </div>
             <div id="recruiter-skills" class="recruiter-skill-list">
               <span class="recruiter-skill-chip">Python</span>
               <span class="recruiter-skill-chip">Java</span>
@@ -1443,6 +1475,8 @@
               <span class="recruiter-skill-chip">CSS</span>
               <span class="recruiter-skill-chip">MySQL</span>
               <span class="recruiter-skill-chip">Git</span>
+              <span class="recruiter-skill-chip">GitHub</span>
+              <span class="recruiter-skill-chip">Figma</span>
             </div>
           </section>
 
@@ -1453,64 +1487,107 @@
                   <rect x="3" y="4" width="18" height="13" rx="2" />
                   <path d="M8 21h8m-4-4v4" />
                 </svg>
-                Best Projects
+                <span>Key Deliverables</span>
               </h4>
-              <button
-                type="button"
-                id="recruiter-fastscan-btn"
-                aria-pressed="false"
-                class="recruiter-fastscan-toggle"
-                title="Show technical highlights on project cards"
-              >
-                Fast-scan: Off
-              </button>
+              <span class="recruiter-card-badge">Jump to Build</span>
             </div>
             <ul id="recruiter-projects" class="recruiter-project-list">
-              <li><a href="#projects" data-recruiter-jump><span>TaskFlow</span><small>Productivity Workspace</small></a></li>
-              <li><a href="#projects" data-recruiter-jump><span>HealthTrack</span><small>Wellness Analytics</small></a></li>
-              <li><a href="#projects" data-recruiter-jump><span>E-Shop</span><small>E-Commerce Platform</small></a></li>
+              <li>
+                <a href="#projects" data-recruiter-jump>
+                  <span class="recruiter-proj-name">TaskFlow</span>
+                  <small>React · Firebase · Tailwind CSS</small>
+                </a>
+              </li>
+              <li>
+                <a href="#projects" data-recruiter-jump>
+                  <span class="recruiter-proj-name">HealthTrack</span>
+                  <small>Python · Flask · MySQL</small>
+                </a>
+              </li>
+              <li>
+                <a href="#projects" data-recruiter-jump>
+                  <span class="recruiter-proj-name">E-Shop</span>
+                  <small>React · Node.js · MongoDB</small>
+                </a>
+              </li>
             </ul>
           </section>
 
-          <section class="recruiter-info-card recruiter-compact-card" aria-labelledby="recruiter-education-heading">
-            <h4 id="recruiter-education-heading" class="recruiter-card-heading">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="m2 10 10-5 10 5-10 5z" />
-                <path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6" />
-              </svg>
-              Education
-            </h4>
-            <p id="recruiter-education-value" class="recruiter-card-primary">
-              Bachelor of Computer Applications (BCA) | Noble University
+          <section class="recruiter-info-card" aria-labelledby="recruiter-exp-detail-heading">
+            <div class="recruiter-card-heading-row">
+              <h4 id="recruiter-exp-detail-heading" class="recruiter-card-heading">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg>
+                <span>Engineering Readiness</span>
+              </h4>
+            </div>
+            <p id="recruiter-exp-desc" class="recruiter-card-primary">
+              Collaborated on production-oriented software tasks, applying clean coding practices, structured debugging workflows, and Git-based team delivery.
             </p>
-            <p id="recruiter-education-period" class="recruiter-card-secondary">2023 — 2026</p>
           </section>
 
-          <section class="recruiter-info-card recruiter-compact-card" aria-labelledby="recruiter-certificates-heading">
-            <h4 id="recruiter-certificates-heading" class="recruiter-card-heading">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <circle cx="12" cy="8" r="6" />
-                <path d="m8.5 13-1 8 4.5-2.5 4.5 2.5-1-8M9.5 8l1.7 1.7L14.5 6" />
-              </svg>
-              Certifications
-            </h4>
-            <p id="recruiter-certificate-count" class="recruiter-card-primary">3 listed certificates</p>
+          <section class="recruiter-info-card" aria-labelledby="recruiter-certificates-heading">
+            <div class="recruiter-card-heading-row">
+              <h4 id="recruiter-certificates-heading" class="recruiter-card-heading">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="m8.5 13-1 8 4.5-2.5 4.5 2.5-1-8M9.5 8l1.7 1.7L14.5 6" />
+                </svg>
+                <span>Verified Certifications</span>
+              </h4>
+            </div>
             <ul id="recruiter-certificates" class="recruiter-certificate-list">
-              <li>Python Programming</li>
-              <li>Web Development</li>
-              <li>Data Science Basics</li>
+              <li><span>Python Programming</span> <small>Coursera · 2026</small></li>
+              <li><span>Web Development</span> <small>Udemy · 2026</small></li>
+              <li><span>Data Science Basics</span> <small>Great Learning · 2026</small></li>
             </ul>
           </section>
         </div>
 
+        <div class="recruiter-fastscan-bar">
+          <div>
+            <p class="recruiter-fastscan-title">Fast-Scan Technical Highlights</p>
+            <p class="recruiter-fastscan-desc">
+              Toggle bullet-point architecture summaries directly on every project card
+            </p>
+          </div>
+          <button
+            type="button"
+            id="recruiter-fastscan-btn"
+            aria-pressed="false"
+            class="recruiter-fastscan-toggle"
+            title="Show technical highlights on project cards"
+          >
+            Fast-scan: Off
+          </button>
+        </div>
+
+        <nav aria-label="Quick section jump" class="recruiter-jump-bar">
+          <a href="#projects" data-recruiter-jump class="recruiter-jump-pill">Projects</a>
+          <a href="#skills" data-recruiter-jump class="recruiter-jump-pill">Skills</a>
+          <a href="#experience" data-recruiter-jump class="recruiter-jump-pill">Experience</a>
+          <a href="#education" data-recruiter-jump class="recruiter-jump-pill">Education</a>
+          <a href="#certifications" data-recruiter-jump class="recruiter-jump-pill">Certificates</a>
+          <a href="#contact" data-recruiter-jump class="recruiter-jump-pill">Contact</a>
+        </nav>
+
         <footer class="recruiter-modal-footer">
           <button type="button" data-open-resume class="btn btn-primary btn-sm">
-            <span>View Resume</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>View &amp; Download Resume</span>
           </button>
           <button type="button" data-open-contact class="btn btn-secondary btn-sm">
-            <span>Contact Riya</span>
+            <span>Contact Candidate</span>
           </button>
-          <a href="#projects" data-recruiter-jump class="recruiter-footer-link">Selected Projects</a>
+          <button type="button" data-close-modal class="btn btn-secondary btn-sm">
+            <span>Close</span>
+          </button>
         </footer>
       </div>
     </div>

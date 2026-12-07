@@ -141,6 +141,10 @@
     const skillIconMap = captureSkillIconsFromDom();
 
     // 1. Hero, About, and Contact profile content
+    /**
+     * @param {string} id
+     * @param {unknown} value
+     */
     const setText = (id, value) => {
       const element = document.getElementById(id);
       if (element && value !== undefined && value !== null) element.textContent = String(value);
@@ -235,7 +239,7 @@
       const traitIcon = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>';
       const traits = Array.isArray(profile.aboutTraits) ? profile.aboutTraits : [];
       aboutTraitsEl.innerHTML = traits
-        .map((trait, index) => `<span class="trait-badge stagger-item" style="--stagger: ${index}">${traitIcon}<span>${escapeHtml(trait)}</span></span>`)
+        .map((/** @type {any} */ trait, /** @type {number} */ index) => `<span class="trait-badge stagger-item" style="--stagger: ${index}">${traitIcon}<span>${escapeHtml(trait)}</span></span>`)
         .join('');
     }
 
@@ -286,7 +290,7 @@
     if (contactTopicsEl) {
       const topics = Array.isArray(profile.contactTopics) ? profile.contactTopics.filter(Boolean) : [];
       contactTopicsEl.innerHTML = topics
-        .map((topic, index) => `<button type="button" class="topic-chip${index === 0 ? ' active' : ''}" data-topic-chip="${escapeHtml(topic)}">${escapeHtml(topic)}</button>`)
+        .map((/** @type {any} */ topic, /** @type {number} */ index) => `<button type="button" class="topic-chip${index === 0 ? ' active' : ''}" data-topic-chip="${escapeHtml(topic)}">${escapeHtml(topic)}</button>`)
         .join('');
       contactTopicsEl.setAttribute('aria-label', String(profile.contactTopicLabel || 'Inquiry topic'));
     }
@@ -479,10 +483,33 @@
     const recruiterSummary = document.getElementById('recruiter-summary-text');
     if (recruiterSummary) recruiterSummary.textContent = profile.aboutQuote || profile.aboutBio;
 
+    const latestExp = experiences[0];
+    const recruiterExpVal = document.getElementById('recruiter-experience-value');
+    if (recruiterExpVal) {
+      recruiterExpVal.textContent = latestExp ? latestExp.role : 'Software Developer';
+    }
+    const recruiterExpPeriod = document.getElementById('recruiter-experience-period');
+    if (recruiterExpPeriod) {
+      recruiterExpPeriod.textContent = latestExp ? `${latestExp.organization} (${latestExp.period})` : '';
+    }
+    const recruiterExpDesc = document.getElementById('recruiter-exp-desc');
+    if (recruiterExpDesc && latestExp && latestExp.description) {
+      recruiterExpDesc.textContent = latestExp.description;
+    }
+
+    const recruiterBuildsStat = document.getElementById('recruiter-builds-stat');
+    if (recruiterBuildsStat) {
+      recruiterBuildsStat.textContent = `${profile.buildsStat || projects.length} Completed Builds`;
+    }
+    const recruiterYearsStat = document.getElementById('recruiter-years-stat');
+    if (recruiterYearsStat) {
+      recruiterYearsStat.textContent = `${profile.yearsStat || '2+'} Years Coding Practice`;
+    }
+
     const recruiterSkills = document.getElementById('recruiter-skills');
     if (recruiterSkills) {
       recruiterSkills.innerHTML = skills
-        .slice(0, 8)
+        .slice(0, 12)
         .map((/** @type {any} */ skill) => `<span class="recruiter-skill-chip">${escapeHtml(skill.name)}</span>`)
         .join('') || '<span class="recruiter-empty-state">No skills listed</span>';
     }
@@ -491,12 +518,17 @@
     if (recruiterProjects) {
       recruiterProjects.innerHTML = projects
         .slice(0, 4)
-        .map((/** @type {any} */ project) => `<li>
-          <a href="#projects" data-recruiter-jump>
-            <span>${escapeHtml(project.title)}</span>
-            <small>${escapeHtml(project.subtitle || '')}</small>
-          </a>
-        </li>`)
+        .map((/** @type {any} */ project) => {
+          const stackLabel = Array.isArray(project.tech) && project.tech.length
+            ? project.tech.join(' · ')
+            : project.subtitle || '';
+          return `<li>
+            <a href="#projects" data-recruiter-jump>
+              <span class="recruiter-proj-name">${escapeHtml(project.title)}</span>
+              <small>${escapeHtml(stackLabel)}</small>
+            </a>
+          </li>`;
+        })
         .join('') || '<li class="recruiter-empty-state">No featured projects listed</li>';
     }
 
@@ -504,7 +536,7 @@
     const recruiterEducation = document.getElementById('recruiter-education-value');
     if (recruiterEducation) {
       recruiterEducation.textContent = latestEdu
-        ? `${latestEdu.degree} | ${latestEdu.institution}`
+        ? `${latestEdu.degree} — ${latestEdu.institution}`
         : 'No education listed';
     }
     const recruiterEducationPeriod = document.getElementById('recruiter-education-period');
@@ -514,13 +546,13 @@
 
     const recruiterCertificateCount = document.getElementById('recruiter-certificate-count');
     if (recruiterCertificateCount) {
-      recruiterCertificateCount.textContent = `${certificates.length} listed certificate${certificates.length === 1 ? '' : 's'}`;
+      recruiterCertificateCount.textContent = `${certificates.length} Verified Certificate${certificates.length === 1 ? '' : 's'}`;
     }
     const recruiterCertificates = document.getElementById('recruiter-certificates');
     if (recruiterCertificates) {
       recruiterCertificates.innerHTML = certificates
         .slice(0, 4)
-        .map((/** @type {any} */ certificate) => `<li>${escapeHtml(certificate.title)}</li>`)
+        .map((/** @type {any} */ certificate) => `<li><span>${escapeHtml(certificate.title)}</span> <small>${escapeHtml(certificate.organization)}${certificate.year ? ` · ${escapeHtml(certificate.year)}` : ''}</small></li>`)
         .join('') || '<li class="recruiter-empty-state">No certificates listed</li>';
     }
 
@@ -553,6 +585,7 @@
 
   hydratePortfolioFromStore();
 
+  /** @param {any} data */
   function applyPortfolioData(data) {
     cmsData = data;
     Object.keys(PROJECTS).forEach((id) => delete PROJECTS[id]);
@@ -576,7 +609,7 @@
 
     if (store.isCloudConfigured()) {
       const refreshPortfolio = () => {
-        store.initializePortfolioData().catch((error) => {
+        store.initializePortfolioData().catch((/** @type {any} */ error) => {
           console.error('Could not refresh Supabase portfolio data:', error);
         });
       };
@@ -735,8 +768,11 @@
     });
   }
 
-  document.querySelectorAll('[data-recruiter-jump]').forEach((link) => {
-    link.addEventListener('click', () => closeAllModals());
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && target.closest('[data-recruiter-jump]')) {
+      closeAllModals();
+    }
   });
 
   try {
