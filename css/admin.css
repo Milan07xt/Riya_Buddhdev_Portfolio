@@ -154,32 +154,6 @@
   background: rgba(239, 68, 68, 0.14);
 }
 
-.admin-sync-status {
-  padding: 0.75rem 0.95rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(15, 118, 110, 0.28);
-  background: rgba(15, 118, 110, 0.08);
-  color: #115E59;
-  font-size: 0.84rem;
-  font-weight: 600;
-}
-
-.admin-sync-status--warning {
-  border-color: rgba(180, 83, 9, 0.3);
-  background: rgba(180, 83, 9, 0.08);
-  color: #92400E;
-}
-
-[data-theme="dark"] .admin-sync-status {
-  color: #99F6E4;
-  background: rgba(45, 212, 191, 0.12);
-}
-
-[data-theme="dark"] .admin-sync-status--warning {
-  color: #FCD34D;
-  background: rgba(245, 158, 11, 0.14);
-}
-
 /* ==========================================================================
    Admin Dashboard Shell
    ========================================================================== */
@@ -394,39 +368,143 @@
   font-weight: 700;
 }
 
+.admin-image-drop-panel {
+  margin-top: 0.4rem;
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+}
+
 .admin-image-upload {
   display: grid;
-  grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr);
+  grid-template-columns: minmax(5.5rem, 6.5rem) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.85rem;
+}
+
+.admin-image-preview-wrap {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 0.9rem;
+  justify-content: center;
+  min-height: 4.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-alt);
+  overflow: hidden;
 }
 
 .admin-image-preview {
   display: block;
-  width: 7rem;
-  max-width: 100%;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
+  width: 100%;
+  height: 100%;
+  max-height: 5.5rem;
   object-fit: cover;
 }
 
 .admin-image-preview--portrait {
   aspect-ratio: 1;
-  border-radius: var(--radius-md);
 }
 
-.admin-image-upload-actions {
-  display: grid;
-  justify-items: start;
-  gap: 0.45rem;
-}
-
-.admin-upload-note {
+.admin-image-placeholder {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
   color: var(--text-muted);
-  font-size: 0.72rem;
-  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 0.35rem;
+}
+
+.admin-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-blush-soft);
+  color: var(--text-body);
+  font-size: 0.78rem;
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-dropzone:hover,
+.admin-dropzone.is-dragover {
+  border-color: #0F766E;
+  background: var(--bg-blush);
+  transform: translateY(-1px);
+}
+
+.admin-dropzone .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--burgundy);
+}
+
+.admin-dropzone small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.admin-image-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.admin-image-select {
+  margin-top: 0;
+  flex: 1 1 11rem;
+  padding: 0.5rem 0.78rem;
+  font-size: 0.8rem;
+}
+
+.admin-image-btn-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.admin-btn-update {
+  padding: 0.4rem 0.82rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid #0F766E;
+  background: #0F766E;
+  color: #FFFFFF;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-btn-update:hover {
+  background: #115E59;
+  border-color: #115E59;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .admin-btn-update {
+  border-color: #2DD4BF;
+  background: #2DD4BF;
+  color: #081010;
+}
+
+.admin-record-thumb {
+  width: 4.5rem;
+  height: 3.4rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  object-fit: cover;
+  background: var(--bg-surface);
 }
 
 .admin-form-row {
@@ -503,6 +581,8 @@
 .admin-record-main {
   display: grid;
   gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .admin-record-head {

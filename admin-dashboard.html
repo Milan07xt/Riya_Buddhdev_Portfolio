@@ -35,7 +35,7 @@
         <span class="brand-mark" aria-hidden="true">RB</span>
         <span class="brand-name">Riya Buddhdev</span>
       </a>
-      <span class="admin-topbar-tag">CMS Dashboard</span>
+      <span class="admin-topbar-tag">Dashboard</span>
     </div>
 
     <div class="admin-topbar-actions">
@@ -109,7 +109,6 @@
 
     <!-- Main Dashboard Panels -->
     <main class="admin-content">
-      <div id="storage-status" class="admin-sync-status" role="status"></div>
       <!-- Live Summary Strip -->
       <section class="admin-stats-grid" aria-label="Content counts">
         <div class="editorial-card admin-stat-card">
@@ -140,7 +139,7 @@
           <div class="admin-card-header">
             <div>
               <h1 id="profile-panel-title" class="admin-card-title">Manage Profile &amp; Hero</h1>
-              <p class="admin-card-sub">Changes sync to Supabase when configured, then appear on the portfolio.</p>
+              <p class="admin-card-sub">Update profile and landing hero details shown on your portfolio.</p>
             </div>
           </div>
 
@@ -191,14 +190,38 @@
 
               <div class="admin-form-row">
                 <div>
-                  <span class="form-label">Profile Portrait Image</span>
-                  <div class="admin-image-upload">
-                    <input id="prof-portrait-image" type="hidden" value="images/riya-portrait.jpg" />
-                    <input id="prof-portrait-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-                    <img id="prof-portrait-preview" class="admin-image-preview admin-image-preview--portrait" src="images/riya-portrait.jpg" alt="Current portrait preview" />
-                    <div class="admin-image-upload-actions">
-                      <button type="button" id="prof-portrait-upload-btn" class="btn btn-secondary btn-sm">Upload Portrait</button>
-                      <span class="admin-upload-note">PNG, JPG, or WebP up to 12 MB. Optimized for this browser.</span>
+                  <label for="prof-portrait-select" class="form-label">Profile Portrait Image</label>
+                  <div class="admin-image-drop-panel">
+                    <div class="admin-image-upload">
+                      <input id="prof-portrait-image" type="hidden" value="images/riya-portrait.jpg" />
+                      <input id="prof-portrait-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                      <div class="admin-image-preview-wrap">
+                        <img id="prof-portrait-preview" class="admin-image-preview admin-image-preview--portrait" src="images/riya-portrait.jpg" alt="Current portrait preview" />
+                        <span id="prof-portrait-empty" class="admin-image-placeholder" style="display: none">No Image</span>
+                      </div>
+                      <button type="button" id="prof-portrait-dropzone" class="admin-dropzone">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span><strong>Drop portrait here</strong> or click to browse</span>
+                        <small>PNG, JPG, or WebP up to 12 MB</small>
+                      </button>
+                    </div>
+                    <div class="admin-image-toolbar">
+                      <select id="prof-portrait-select" class="admin-select admin-image-select" aria-label="Portrait preset menu">
+                        <option value="images/riya-portrait.jpg">Default Portrait (riya-portrait.jpg)</option>
+                        <option value="images/project-taskflow.jpg">TaskFlow Preview</option>
+                        <option value="images/project-healthtrack.jpg">HealthTrack Preview</option>
+                        <option value="images/project-eshop.jpg">E-Shop Preview</option>
+                        <option value="__custom__" disabled hidden>Custom Uploaded Image</option>
+                      </select>
+                      <div class="admin-image-btn-row">
+                        <button type="button" id="prof-portrait-upload-btn" class="admin-btn-edit">Edit</button>
+                        <button type="button" id="prof-portrait-update-btn" class="admin-btn-update">Update</button>
+                        <button type="button" id="prof-portrait-delete-btn" class="admin-btn-delete">Delete</button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -298,7 +321,7 @@
           <div class="admin-card-header">
             <div>
               <h1 id="about-panel-title" class="admin-card-title">Manage About Section</h1>
-              <p class="admin-card-sub">Changes sync to Supabase when configured, then appear on the portfolio.</p>
+              <p class="admin-card-sub">Update the About biography, quote, and personal traits shown on your portfolio.</p>
             </div>
           </div>
 
@@ -370,7 +393,7 @@
           <div class="admin-card-header">
             <div>
               <h1 id="contact-panel-title" class="admin-card-title">Manage Contact Section</h1>
-              <p class="admin-card-sub">Changes sync to Supabase when configured, then appear on the portfolio.</p>
+              <p class="admin-card-sub">Update direct channels and contact form labels shown on your portfolio.</p>
             </div>
           </div>
 
@@ -540,14 +563,38 @@
               </div>
 
               <div>
-                <span class="form-label">Project Preview Image</span>
-                <div class="admin-image-upload">
-                  <input id="proj-image" type="hidden" />
-                  <input id="proj-image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-                  <img id="proj-image-preview" class="admin-image-preview" src="images/project-taskflow.jpg" alt="Current project image preview" />
-                  <div class="admin-image-upload-actions">
-                    <button type="button" id="proj-image-upload-btn" class="btn btn-secondary btn-sm">Upload Project Image</button>
-                    <span class="admin-upload-note">PNG, JPG, or WebP up to 12 MB. Optimized for this browser.</span>
+                <label for="proj-image-select" class="form-label">Project Preview Image</label>
+                <div class="admin-image-drop-panel">
+                  <div class="admin-image-upload">
+                    <input id="proj-image" type="hidden" value="images/project-taskflow.jpg" />
+                    <input id="proj-image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                    <div class="admin-image-preview-wrap">
+                      <img id="proj-image-preview" class="admin-image-preview" src="images/project-taskflow.jpg" alt="Current project image preview" />
+                      <span id="proj-image-empty" class="admin-image-placeholder" style="display: none">No Image</span>
+                    </div>
+                    <button type="button" id="proj-image-dropzone" class="admin-dropzone">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                      <span><strong>Drop project image</strong> or click to browse</span>
+                      <small>PNG, JPG, or WebP up to 12 MB</small>
+                    </button>
+                  </div>
+                  <div class="admin-image-toolbar">
+                    <select id="proj-image-select" class="admin-select admin-image-select" aria-label="Project image preset menu">
+                      <option value="images/project-taskflow.jpg">TaskFlow (project-taskflow.jpg)</option>
+                      <option value="images/project-healthtrack.jpg">HealthTrack (project-healthtrack.jpg)</option>
+                      <option value="images/project-eshop.jpg">E-Shop (project-eshop.jpg)</option>
+                      <option value="images/riya-portrait.jpg">Portrait Sample</option>
+                      <option value="__custom__" disabled hidden>Custom Uploaded Image</option>
+                    </select>
+                    <div class="admin-image-btn-row">
+                      <button type="button" id="proj-image-upload-btn" class="admin-btn-edit">Edit</button>
+                      <button type="button" id="proj-image-update-btn" class="admin-btn-update">Update</button>
+                      <button type="button" id="proj-image-delete-btn" class="admin-btn-delete">Delete</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -774,6 +821,43 @@
                 </div>
               </div>
               <div>
+                <label for="cert-image-select" class="form-label">Certificate Image (Optional)</label>
+                <div class="admin-image-drop-panel">
+                  <div class="admin-image-upload">
+                    <input id="cert-image" type="hidden" value="" />
+                    <input id="cert-image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                    <div class="admin-image-preview-wrap">
+                      <img id="cert-image-preview" class="admin-image-preview" alt="Current certificate image preview" style="display: none" />
+                      <span id="cert-image-empty" class="admin-image-placeholder">No Image</span>
+                    </div>
+                    <button type="button" id="cert-image-dropzone" class="admin-dropzone">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                      <span><strong>Drop certificate image</strong> or click to browse</span>
+                      <small>PNG, JPG, or WebP up to 12 MB</small>
+                    </button>
+                  </div>
+                  <div class="admin-image-toolbar">
+                    <select id="cert-image-select" class="admin-select admin-image-select" aria-label="Certificate image preset menu">
+                      <option value="">None (Icon Badge Only)</option>
+                      <option value="images/project-taskflow.jpg">TaskFlow Preview</option>
+                      <option value="images/project-healthtrack.jpg">HealthTrack Preview</option>
+                      <option value="images/project-eshop.jpg">E-Shop Preview</option>
+                      <option value="images/riya-portrait.jpg">Portrait Sample</option>
+                      <option value="__custom__" disabled hidden>Custom Uploaded Image</option>
+                    </select>
+                    <div class="admin-image-btn-row">
+                      <button type="button" id="cert-image-upload-btn" class="admin-btn-edit">Edit</button>
+                      <button type="button" id="cert-image-update-btn" class="admin-btn-update">Update</button>
+                      <button type="button" id="cert-image-delete-btn" class="admin-btn-delete">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
                 <label for="cert-focus" class="form-label">Coursework Focus</label>
                 <textarea id="cert-focus" rows="3" required placeholder="Topics and competencies covered..." class="form-textarea"></textarea>
               </div>
@@ -800,7 +884,6 @@
 
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
 
-  <script src="js/supabase-config.js"></script>
   <script src="js/portfolio-store.js"></script>
   <script src="js/admin-dashboard.js"></script>
 </body>

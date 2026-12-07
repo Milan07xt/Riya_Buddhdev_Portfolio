@@ -1270,6 +1270,7 @@
             <span aria-hidden="true">&bull;</span>
             <span id="cert-modal-year"></span>
           </div>
+          <img id="cert-modal-img" class="cert-modal-image" alt="Uploaded certificate preview" style="display: none" />
           <p id="cert-modal-focus" class="cert-focus cert-modal-focus"></p>
         </div>
       </div>
@@ -1388,7 +1389,7 @@
     </div>
   </div>
 
-  <!-- Recruiter Mode Pop-Up Executive Candidate Brief -->
+  <!-- Recruiter Mode Candidate Brief -->
   <div id="recruiter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recruiter-modal-heading">
     <div class="modal-dialog recruiter-modal-dialog">
       <header class="recruiter-modal-header">
@@ -1402,7 +1403,7 @@
           <div class="recruiter-profile-copy">
             <span class="recruiter-status-pill">
               <span class="recruiter-dot" aria-hidden="true"></span>
-              <span>Recruiter Mode &bull; Candidate Dossier</span>
+              <span>Recruiter Brief &bull; Candidate Snapshot</span>
             </span>
             <h3 id="recruiter-modal-heading" class="recruiter-modal-title">Riya Buddhdev</h3>
             <p id="recruiter-modal-role" class="recruiter-modal-subtitle">
@@ -1432,9 +1433,9 @@
       </header>
 
       <div class="recruiter-modal-content">
-        <div class="recruiter-kpi-strip" aria-label="Candidate at-a-glance highlights">
+        <div class="recruiter-kpi-strip" aria-label="Professional profile highlights">
           <div class="recruiter-kpi-tile">
-            <span class="recruiter-kpi-label">Experience</span>
+            <span class="recruiter-kpi-label">Recent Experience</span>
             <strong id="recruiter-kpi-exp" class="recruiter-kpi-value">Software Dev Intern</strong>
             <span id="recruiter-kpi-exp-sub" class="recruiter-kpi-sub">ABC Tech Solutions (2025 — 2026)</span>
           </div>
@@ -1444,21 +1445,21 @@
             <span id="recruiter-kpi-edu-sub" class="recruiter-kpi-sub">2023 — 2026</span>
           </div>
           <div class="recruiter-kpi-tile">
-            <span class="recruiter-kpi-label">Track Record</span>
+            <span class="recruiter-kpi-label">Selected Work</span>
             <strong id="recruiter-kpi-builds" class="recruiter-kpi-value">5+ Builds &bull; 2+ Yrs</strong>
             <span id="recruiter-kpi-builds-sub" class="recruiter-kpi-sub">3 Featured Applications</span>
           </div>
           <div class="recruiter-kpi-tile">
-            <span class="recruiter-kpi-label">Certifications</span>
-            <strong id="recruiter-kpi-certs" class="recruiter-kpi-value">3 Verified Credentials</strong>
-            <span id="recruiter-kpi-certs-sub" class="recruiter-kpi-sub">Python, Web Dev &amp; Data Science</span>
+            <span class="recruiter-kpi-label">Credentials</span>
+            <strong id="recruiter-kpi-certs" class="recruiter-kpi-value">3 Certifications</strong>
+            <span id="recruiter-kpi-certs-sub" class="recruiter-kpi-sub">Python, Web Development &amp; Data Science</span>
           </div>
         </div>
 
         <blockquote class="recruiter-summary">
           <span class="recruiter-summary-mark" aria-hidden="true">&ldquo;</span>
           <p id="recruiter-summary-text">
-            Bachelor of Computer Applications student and software developer focused on building clean, intuitive, and dependable digital products. My workflow pairs analytical problem-solving with thoughtful interface design, maintainable code, and a drive to keep learning.
+            Software developer focused on building clear, dependable applications. Combines analytical problem-solving with thoughtful interface design, maintainable code, and a commitment to continuous learning.
           </p>
         </blockquote>
 
@@ -1469,14 +1470,14 @@
                 <rect x="2" y="7" width="20" height="14" rx="2" />
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
               </svg>
-              Work Experience
+              Professional Experience
             </h4>
             <p id="recruiter-experience-value" class="recruiter-card-primary">
               Intern — Software Developer &bull; ABC Tech Solutions
             </p>
             <p id="recruiter-experience-period" class="recruiter-card-secondary">2025 — 2026</p>
             <p id="recruiter-experience-desc" class="recruiter-card-copy">
-              Collaborated on production-oriented software tasks, applying clean coding practices, debugging workflows, and team-based feature delivery.
+              Contributed to software delivery through clean implementation, systematic debugging, and collaborative feature work.
             </p>
             <div id="recruiter-experience-tags" class="recruiter-chip-row">
               <span class="recruiter-skill-chip">Clean Coding Practices</span>
@@ -1491,14 +1492,14 @@
                 <path d="m2 10 10-5 10 5-10 5z" />
                 <path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6" />
               </svg>
-              Education &amp; Academic Focus
+              Education &amp; Focus
             </h4>
             <p id="recruiter-education-value" class="recruiter-card-primary">
               Bachelor of Computer Applications (BCA) &bull; Noble University
             </p>
             <p id="recruiter-education-period" class="recruiter-card-secondary">2023 — 2026</p>
             <p id="recruiter-education-desc" class="recruiter-card-copy">
-              Strengthening core computer science fundamentals across programming, databases, and web engineering through practical project work.
+              Built a foundation in programming, databases, and web engineering through focused coursework and practical project work.
             </p>
             <div id="recruiter-education-tags" class="recruiter-chip-row">
               <span class="recruiter-skill-chip">Programming</span>
@@ -1509,7 +1510,7 @@
 
           <section class="recruiter-info-card" aria-labelledby="recruiter-skills-heading">
             <h4 id="recruiter-skills-heading" class="recruiter-card-heading">
-              <span aria-hidden="true">&lt;/&gt;</span> Technical Stack &amp; Strengths
+              <span aria-hidden="true">&lt;/&gt;</span> Technical Skills
             </h4>
             <div id="recruiter-skills" class="recruiter-skill-list">
               <span class="recruiter-skill-chip">Python</span>
@@ -1538,9 +1539,9 @@
                 <circle cx="12" cy="8" r="6" />
                 <path d="m8.5 13-1 8 4.5-2.5 4.5 2.5-1-8M9.5 8l1.7 1.7L14.5 6" />
               </svg>
-              Verified Certifications
+              Certifications
             </h4>
-            <p id="recruiter-certificate-count" class="recruiter-card-secondary">3 verified credentials completed in 2026</p>
+            <p id="recruiter-certificate-count" class="recruiter-card-secondary">3 certifications listed</p>
             <ul id="recruiter-certificates" class="recruiter-certificate-list">
               <li><strong>Python Programming</strong><span>Coursera &bull; 2026</span></li>
               <li><strong>Web Development</strong><span>Udemy &bull; 2026</span></li>
@@ -1556,18 +1557,18 @@
                     <rect x="3" y="4" width="18" height="13" rx="2" />
                     <path d="M8 21h8m-4-4v4" />
                   </svg>
-                  Selected Projects &amp; Tech Stack
+                  Featured Projects
                 </h4>
-                <p class="recruiter-fastscan-caption">Enable Fast-Scan to reveal technical highlights directly inside each project card on the page.</p>
+                <p class="recruiter-fastscan-caption">Show concise technical highlights on project cards without leaving this overview.</p>
               </div>
               <button
                 type="button"
                 id="recruiter-fastscan-btn"
                 aria-pressed="false"
                 class="recruiter-fastscan-toggle"
-                title="Show technical highlights on project cards"
+                title="Show technical highlights on portfolio project cards"
               >
-                Fast-scan: Off
+                Show Project Highlights
               </button>
             </div>
             <ul id="recruiter-projects" class="recruiter-project-list">
@@ -1602,20 +1603,20 @@
           </section>
         </div>
 
-        <nav aria-label="Recruiter Quick Jump Menu" class="recruiter-jump-row">
-          <span class="recruiter-jump-label">Quick Jump</span>
-          <a href="#about" data-recruiter-jump class="recruiter-footer-link">About</a>
-          <a href="#skills" data-recruiter-jump class="recruiter-footer-link">Skills</a>
-          <a href="#projects" data-recruiter-jump class="recruiter-footer-link">Projects</a>
+        <nav aria-label="Explore portfolio sections" class="recruiter-jump-row">
+          <span class="recruiter-jump-label">Explore Portfolio</span>
+          <a href="#about" data-recruiter-jump class="recruiter-footer-link">Overview</a>
+          <a href="#skills" data-recruiter-jump class="recruiter-footer-link">Technical Skills</a>
+          <a href="#projects" data-recruiter-jump class="recruiter-footer-link">Featured Projects</a>
           <a href="#experience" data-recruiter-jump class="recruiter-footer-link">Experience</a>
           <a href="#education" data-recruiter-jump class="recruiter-footer-link">Education</a>
-          <a href="#certifications" data-recruiter-jump class="recruiter-footer-link">Certificates</a>
+          <a href="#certifications" data-recruiter-jump class="recruiter-footer-link">Credentials</a>
           <a href="#contact" data-recruiter-jump class="recruiter-footer-link">Contact</a>
         </nav>
 
         <footer class="recruiter-modal-footer">
           <button type="button" data-open-resume class="btn btn-primary btn-sm">
-            <span>View &amp; Download Resume</span>
+            <span>View or Download Resume</span>
           </button>
           <button type="button" data-open-contact class="btn btn-secondary btn-sm">
             <span>Contact Riya</span>
@@ -1633,7 +1634,6 @@
 
   <div class="cursor-follower" data-cursor-follower aria-hidden="true"></div>
 
-  <script src="js/supabase-config.js"></script>
   <script src="js/portfolio-store.js"></script>
   <script src="js/script.js"></script>
 </body>

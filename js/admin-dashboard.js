@@ -13,15 +13,6 @@
 
   /** @type {Record<string, any>} */
   let portfolioData = store.loadPortfolioData();
-  let cloudLoadError = '';
-  if (store.isCloudConfigured()) {
-    try {
-      portfolioData = await store.initializePortfolioData();
-    } catch (error) {
-      cloudLoadError = error instanceof Error ? error.message : 'Could not load Supabase data.';
-      console.error('Could not load Supabase portfolio data:', error);
-    }
-  }
 
   /* ------------------------------------------------------------------------
      Theme & Session Controls
@@ -201,42 +192,81 @@
   /**
    * @param {string} valueInputId
    * @param {string} previewId
+   * @param {string} emptyId
+   * @param {string} selectId
    * @param {string} defaultSrc
    */
-  function updateImagePreview(valueInputId, previewId, defaultSrc) {
+  function syncImageControlUi(valueInputId, previewId, emptyId, selectId, defaultSrc) {
     const valueInput = document.getElementById(valueInputId);
     const preview = document.getElementById(previewId);
-    if (valueInput instanceof HTMLInputElement && preview instanceof HTMLImageElement) {
-      preview.src = valueInput.value || defaultSrc;
+    const emptyEl = document.getElementById(emptyId);
+    const selectEl = document.getElementById(selectId);
+
+    const activeSrc =
+      valueInput instanceof HTMLInputElement ? (valueInput.value || defaultSrc) : defaultSrc;
+
+    if (preview instanceof HTMLImageElement) {
+      if (activeSrc) {
+        preview.src = activeSrc;
+        preview.style.display = 'block';
+      } else {
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+      }
+    }
+    if (emptyEl) {
+      emptyEl.style.display = activeSrc ? 'none' : 'inline-flex';
+    }
+    if (selectEl instanceof HTMLSelectElement) {
+      const hasPreset = Array.from(selectEl.options).some(
+        (opt) => opt.value !== '__custom__' && opt.value === activeSrc
+      );
+      selectEl.value = hasPreset ? activeSrc : '__custom__';
     }
   }
 
   /**
    * @param {{
    *   fileInputId: string,
+   *   dropzoneId: string,
+   *   selectId: string,
    *   uploadButtonId: string,
+   *   updateButtonId: string,
+   *   deleteButtonId: string,
    *   valueInputId: string,
    *   previewId: string,
+   *   emptyId: string,
    *   defaultSrc: string,
-   *   successMessage: string
+   *   successMessage: string,
+   *   onApply?: (nextValue: string, action: 'update' | 'delete') => void
    * }} options
    */
   function setupImageUploader(options) {
     const fileInput = document.getElementById(options.fileInputId);
+    const dropzone = document.getElementById(options.dropzoneId);
+    const selectEl = document.getElementById(options.selectId);
     const uploadButton = document.getElementById(options.uploadButtonId);
+    const updateButton = document.getElementById(options.updateButtonId);
+    const deleteButton = document.getElementById(options.deleteButtonId);
     const valueInput = document.getElementById(options.valueInputId);
-    if (!(fileInput instanceof HTMLInputElement) || !(uploadButton instanceof HTMLButtonElement) || !(valueInput instanceof HTMLInputElement)) {
+    if (!(fileInput instanceof HTMLInputElement) || !(valueInput instanceof HTMLInputElement)) {
       return;
     }
 
-    uploadButton.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', async () => {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
+    const refreshUi = () =>
+      syncImageControlUi(
+        options.valueInputId,
+        options.previewId,
+        options.emptyId,
+        options.selectId,
+        options.defaultSrc
+      );
 
+    /** @param {File} file */
+    const handleFile = async (file) => {
       try {
         valueInput.value = await encodeImageForStorage(file);
-        updateImagePreview(options.valueInputId, options.previewId, options.defaultSrc);
+        refreshUi();
         showToast(options.successMessage);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unexpected image processing error.';
@@ -244,25 +274,140 @@
       } finally {
         fileInput.value = '';
       }
+    };
+
+    if (uploadButton) {
+      uploadButton.addEventListener('click', () => fileInput.click());
+    }
+
+    if (dropzone) {
+      dropzone.addEventListener('click', () => fileInput.click());
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (event) => {
+          event.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (event) => {
+          event.preventDefault();
+          dropzone.classList.remove('is-dragover');
+        });
+      });
+      dropzone.addEventListener('drop', (event) => {
+        const dragEvent = /** @type {DragEvent} */ (event);
+        const file = dragEvent.dataTransfer && dragEvent.dataTransfer.files[0];
+        if (file) handleFile(file);
+      });
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) handleFile(file);
     });
+
+    if (selectEl instanceof HTMLSelectElement) {
+      selectEl.addEventListener('change', () => {
+        if (selectEl.value === '__custom__') return;
+        valueInput.value = selectEl.value;
+        refreshUi();
+      });
+    }
+
+    if (updateButton) {
+      updateButton.addEventListener('click', () => {
+        if (options.onApply) {
+          options.onApply(valueInput.value, 'update');
+        } else {
+          refreshUi();
+          showToast('Image ready. Submit the form to save changes.');
+        }
+      });
+    }
+
+    if (deleteButton) {
+      deleteButton.addEventListener('click', () => {
+        valueInput.value = options.defaultSrc;
+        refreshUi();
+        if (options.onApply) {
+          options.onApply(valueInput.value, 'delete');
+        } else {
+          showToast(options.defaultSrc ? 'Image reset to default.' : 'Image removed.');
+        }
+      });
+    }
   }
 
   setupImageUploader({
     fileInputId: 'prof-portrait-file',
+    dropzoneId: 'prof-portrait-dropzone',
+    selectId: 'prof-portrait-select',
     uploadButtonId: 'prof-portrait-upload-btn',
+    updateButtonId: 'prof-portrait-update-btn',
+    deleteButtonId: 'prof-portrait-delete-btn',
     valueInputId: 'prof-portrait-image',
     previewId: 'prof-portrait-preview',
+    emptyId: 'prof-portrait-empty',
     defaultSrc: 'images/riya-portrait.jpg',
-    successMessage: 'Portrait uploaded. Save Profile & Hero to apply it.',
+    successMessage: 'Portrait loaded. Click Update or Save Profile & Hero to apply.',
+    onApply: (nextValue, action) => {
+      portfolioData.profile = { ...portfolioData.profile, portraitImage: nextValue };
+      commitChange(action === 'delete' ? 'Portrait reset to default.' : 'Portrait image updated.');
+    },
   });
 
   setupImageUploader({
     fileInputId: 'proj-image-file',
+    dropzoneId: 'proj-image-dropzone',
+    selectId: 'proj-image-select',
     uploadButtonId: 'proj-image-upload-btn',
+    updateButtonId: 'proj-image-update-btn',
+    deleteButtonId: 'proj-image-delete-btn',
     valueInputId: 'proj-image',
     previewId: 'proj-image-preview',
+    emptyId: 'proj-image-empty',
     defaultSrc: 'images/project-taskflow.jpg',
-    successMessage: 'Project image uploaded. Save the project to apply it.',
+    successMessage: 'Project image loaded. Click Update or Save Project to apply.',
+    onApply: (nextValue, action) => {
+      const editingId = getInputValue('proj-id');
+      if (!editingId) {
+        showToast(action === 'delete' ? 'Project image reset in form.' : 'Project image selected. Click Insert Project to save.');
+        return;
+      }
+      const list = portfolioData.projects || [];
+      const idx = list.findIndex((/** @type {any} */ item) => item.id === editingId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], image: nextValue };
+        commitChange(action === 'delete' ? 'Project image reset to default.' : 'Project image updated.');
+      }
+    },
+  });
+
+  setupImageUploader({
+    fileInputId: 'cert-image-file',
+    dropzoneId: 'cert-image-dropzone',
+    selectId: 'cert-image-select',
+    uploadButtonId: 'cert-image-upload-btn',
+    updateButtonId: 'cert-image-update-btn',
+    deleteButtonId: 'cert-image-delete-btn',
+    valueInputId: 'cert-image',
+    previewId: 'cert-image-preview',
+    emptyId: 'cert-image-empty',
+    defaultSrc: '',
+    successMessage: 'Certificate image loaded. Click Update or Save Certificate to apply.',
+    onApply: (nextValue, action) => {
+      const editingId = getInputValue('cert-id');
+      if (!editingId) {
+        showToast(action === 'delete' ? 'Certificate image cleared.' : 'Certificate image selected. Click Insert Certificate to save.');
+        return;
+      }
+      const list = portfolioData.certificates || [];
+      const idx = list.findIndex((/** @type {any} */ item) => item.id === editingId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], image: nextValue };
+        commitChange(action === 'delete' ? 'Certificate image deleted.' : 'Certificate image updated.');
+      }
+    },
   });
 
   function updateCounters() {
@@ -278,19 +423,11 @@
 
   /** @param {string} message */
   async function commitChange(message) {
-    if (cloudLoadError) {
-      showToast('Cannot save until live portfolio data loads successfully. Reload the dashboard and try again.');
-      return;
-    }
     try {
-      const result = await store.savePortfolioData(portfolioData);
+      await store.savePortfolioData(portfolioData);
       updateCounters();
       renderAllCollections();
-      showToast(
-        result.source === 'local'
-          ? `${message} Saved in this browser only.`
-          : `${message} Synced to Supabase.`
-      );
+      showToast(message);
     } catch (error) {
       portfolioData = store.loadPortfolioData();
       populateProfileForm();
@@ -301,19 +438,6 @@
       showToast(error instanceof Error ? `Save failed: ${error.message}` : 'Save failed.');
     }
   }
-
-  const storageStatusEl = document.getElementById('storage-status');
-  if (storageStatusEl) {
-    if (cloudLoadError || !store.isCloudConfigured()) {
-      storageStatusEl.classList.add('admin-sync-status--warning');
-    }
-    storageStatusEl.textContent = cloudLoadError
-      ? `Supabase is configured, but live data could not be loaded: ${cloudLoadError}`
-      : store.isCloudConfigured()
-        ? 'Supabase is configured. Portfolio edits sync to the shared live data store.'
-        : 'Local-only mode: edits are saved in this browser and will not sync to the live site. See SUPABASE_SETUP.md.';
-  }
-  if (cloudLoadError) showToast(`Could not load live data: ${cloudLoadError}`);
 
   /* ------------------------------------------------------------------------
      1. Profile & Hero Update Form
@@ -330,7 +454,13 @@
     setInputValue('prof-hero-highlight', p.heroTitleHighlight);
     setInputValue('prof-hero-desc', p.heroDescription);
     setInputValue('prof-portrait-image', p.portraitImage);
-    updateImagePreview('prof-portrait-image', 'prof-portrait-preview', 'images/riya-portrait.jpg');
+    syncImageControlUi(
+      'prof-portrait-image',
+      'prof-portrait-preview',
+      'prof-portrait-empty',
+      'prof-portrait-select',
+      'images/riya-portrait.jpg'
+    );
     setInputValue('prof-portrait-alt', p.portraitAlt);
     setInputValue('prof-hero-window-label', p.heroWindowLabel);
     setInputValue('prof-hero-window-badge', p.heroWindowBadge);
@@ -497,7 +627,7 @@
    * @property {string} searchId
    * @property {string} insertLabel
    * @property {string} updateLabel
-   * @property {(item: Record<string, any>) => { title: string, badge: string, subtitle: string, summary: string }} describe
+   * @property {(item: Record<string, any>) => { title: string, badge: string, subtitle: string, summary: string, image?: string }} describe
    * @property {(item: Record<string, any>) => void} fillForm
    * @property {(existingId: string) => Record<string, any> | null} buildEntry
    * @property {() => void} [afterReset]
@@ -545,6 +675,7 @@
         const row = document.createElement('article');
         row.className = 'admin-record-item';
         row.innerHTML = `
+          ${meta.image ? `<img class="admin-record-thumb" src="${escapeHtml(meta.image)}" alt="${escapeHtml(meta.title)} thumbnail" />` : ''}
           <div class="admin-record-main">
             <div class="admin-record-head">
               <h3 class="admin-record-title">${escapeHtml(meta.title)}</h3>
@@ -642,14 +773,28 @@
       badge: (item.tech || []).join(' • '),
       subtitle: item.subtitle,
       summary: item.description,
+      image: item.image,
     }),
-    afterReset: () => updateImagePreview('proj-image', 'proj-image-preview', 'images/project-taskflow.jpg'),
+    afterReset: () =>
+      syncImageControlUi(
+        'proj-image',
+        'proj-image-preview',
+        'proj-image-empty',
+        'proj-image-select',
+        'images/project-taskflow.jpg'
+      ),
     fillForm: (item) => {
       setInputValue('proj-title', item.title);
       setInputValue('proj-subtitle', item.subtitle);
       setInputValue('proj-domain', item.domain);
       setInputValue('proj-image', item.image);
-      updateImagePreview('proj-image', 'proj-image-preview', 'images/project-taskflow.jpg');
+      syncImageControlUi(
+        'proj-image',
+        'proj-image-preview',
+        'proj-image-empty',
+        'proj-image-select',
+        'images/project-taskflow.jpg'
+      );
       setInputValue('proj-tech', (item.tech || []).join(', '));
       setInputValue('proj-github', item.githubUrl);
       setInputValue('proj-desc', item.description);
@@ -801,11 +946,28 @@
       badge: item.year,
       subtitle: item.organization,
       summary: item.focus,
+      image: item.image || '',
     }),
+    afterReset: () =>
+      syncImageControlUi(
+        'cert-image',
+        'cert-image-preview',
+        'cert-image-empty',
+        'cert-image-select',
+        ''
+      ),
     fillForm: (item) => {
       setInputValue('cert-title', item.title);
       setInputValue('cert-org', item.organization);
       setInputValue('cert-year', item.year);
+      setInputValue('cert-image', item.image || '');
+      syncImageControlUi(
+        'cert-image',
+        'cert-image-preview',
+        'cert-image-empty',
+        'cert-image-select',
+        ''
+      );
       setInputValue('cert-focus', item.focus);
     },
     buildEntry: (existingId) => {
@@ -816,6 +978,7 @@
         title,
         organization: getInputValue('cert-org'),
         year: getInputValue('cert-year'),
+        image: getInputValue('cert-image'),
         focus: getInputValue('cert-focus'),
       };
     },
@@ -853,10 +1016,6 @@
   const resetBtn = document.getElementById('reset-defaults-btn');
   if (resetBtn) {
     resetBtn.addEventListener('click', async () => {
-      if (cloudLoadError) {
-        showToast('Cannot reset until live portfolio data loads successfully. Reload the dashboard and try again.');
-        return;
-      }
       try {
         portfolioData = await store.resetPortfolioData();
         populateProfileForm();

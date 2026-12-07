@@ -121,6 +121,26 @@
   const FALLBACK_SKILL_SVG =
     '<svg viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" rx="6" fill="#CCFBF1"/><path d="m13 12-4 4 4 4m6-8 4 4-4 4m-2.5-10-3 12" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  const RECRUITER_COPY_REWRITES = new Map([
+    [
+      'My workflow pairs analytical problem-solving with thoughtful interface design, maintainable code, and a drive to keep learning.',
+      'Software developer focused on building clear, dependable applications. Combines analytical problem-solving with thoughtful interface design, maintainable code, and a commitment to continuous learning.',
+    ],
+    [
+      'Collaborated on production-oriented software tasks, applying clean coding practices, debugging workflows, and team-based feature delivery.',
+      'Contributed to software delivery through clean implementation, systematic debugging, and collaborative feature work.',
+    ],
+    [
+      'Strengthening core computer science fundamentals across programming, databases, and web engineering through practical project work.',
+      'Built a foundation in programming, databases, and web engineering through focused coursework and practical project work.',
+    ],
+  ]);
+
+  function polishRecruiterCopy(value) {
+    const text = String(value || '').trim();
+    return RECRUITER_COPY_REWRITES.get(text) || text;
+  }
+
   function captureSkillIconsFromDom() {
     /** @type {Record<string, string>} */
     const iconMap = {};
@@ -453,6 +473,7 @@
                 <span class="cert-verified-tag">Verified Credential</span>
                 <h3 class="cert-title">${escapeHtml(cert.title)}</h3>
                 <p class="cert-org">${escapeHtml(cert.organization)}</p>
+                ${cert.image ? `<div class="cert-card-thumb"><img src="${escapeHtml(cert.image)}" alt="${escapeHtml(cert.title)} credential preview" /></div>` : ''}
                 <p class="cert-focus">${escapeHtml(cert.focus)}</p>
               </div>
               <button type="button" data-cert-id="${escapeHtml(cert.id)}" class="cert-action-btn">
@@ -490,9 +511,8 @@
 
     const recruiterSummary = document.getElementById('recruiter-summary-text');
     if (recruiterSummary) {
-      const bio = String(profile.aboutBio || '').trim();
       const quote = String(profile.aboutQuote || '').trim();
-      recruiterSummary.textContent = bio && quote && bio !== quote ? `${bio} ${quote}` : quote || bio;
+      recruiterSummary.textContent = polishRecruiterCopy(quote) || String(profile.aboutBio || '').trim();
     }
 
     const latestExp = experiences[0];
@@ -523,7 +543,7 @@
 
     const kpiCerts = document.getElementById('recruiter-kpi-certs');
     if (kpiCerts) {
-      kpiCerts.textContent = `${certificates.length} Verified Credential${certificates.length === 1 ? '' : 's'}`;
+      kpiCerts.textContent = `${certificates.length} Certification${certificates.length === 1 ? '' : 's'}`;
     }
     const kpiCertsSub = document.getElementById('recruiter-kpi-certs-sub');
     if (kpiCertsSub) {
@@ -539,7 +559,7 @@
     const recruiterExpPeriod = document.getElementById('recruiter-experience-period');
     if (recruiterExpPeriod) recruiterExpPeriod.textContent = latestExp ? latestExp.period : '';
     const recruiterExpDesc = document.getElementById('recruiter-experience-desc');
-    if (recruiterExpDesc) recruiterExpDesc.textContent = latestExp ? latestExp.description : '';
+    if (recruiterExpDesc) recruiterExpDesc.textContent = polishRecruiterCopy(latestExp && latestExp.description);
     const recruiterExpTags = document.getElementById('recruiter-experience-tags');
     if (recruiterExpTags) {
       recruiterExpTags.innerHTML = latestExp && Array.isArray(latestExp.tags)
@@ -556,7 +576,7 @@
     const recruiterEducationPeriod = document.getElementById('recruiter-education-period');
     if (recruiterEducationPeriod) recruiterEducationPeriod.textContent = latestEdu ? latestEdu.period : '';
     const recruiterEducationDesc = document.getElementById('recruiter-education-desc');
-    if (recruiterEducationDesc) recruiterEducationDesc.textContent = latestEdu ? latestEdu.description : '';
+    if (recruiterEducationDesc) recruiterEducationDesc.textContent = polishRecruiterCopy(latestEdu && latestEdu.description);
     const recruiterEducationTags = document.getElementById('recruiter-education-tags');
     if (recruiterEducationTags) {
       recruiterEducationTags.innerHTML = latestEdu && Array.isArray(latestEdu.tags)
@@ -596,7 +616,7 @@
 
     const recruiterCertificateCount = document.getElementById('recruiter-certificate-count');
     if (recruiterCertificateCount) {
-      recruiterCertificateCount.textContent = `${certificates.length} verified credential${certificates.length === 1 ? '' : 's'}`;
+      recruiterCertificateCount.textContent = `${certificates.length} certification${certificates.length === 1 ? '' : 's'} listed`;
     }
     const recruiterCertificates = document.getElementById('recruiter-certificates');
     if (recruiterCertificates) {
@@ -655,17 +675,6 @@
         applyPortfolioData(store.loadPortfolioData());
       }
     });
-
-    if (store.isCloudConfigured()) {
-      const refreshPortfolio = () => {
-        store.initializePortfolioData().catch((error) => {
-          console.error('Could not refresh Supabase portfolio data:', error);
-        });
-      };
-      window.addEventListener('focus', refreshPortfolio);
-      window.setInterval(refreshPortfolio, 60000);
-      refreshPortfolio();
-    }
   }
 
   /* ------------------------------------------------------------------------
@@ -794,7 +803,10 @@
     });
     if (fastScanBtn) {
       fastScanBtn.setAttribute('aria-pressed', String(enabled));
-      fastScanBtn.textContent = enabled ? 'Fast-scan: On' : 'Fast-scan: Off';
+      fastScanBtn.textContent = enabled ? 'Hide Project Highlights' : 'Show Project Highlights';
+      fastScanBtn.title = enabled
+        ? 'Hide technical highlights on portfolio project cards'
+        : 'Show technical highlights on portfolio project cards';
     }
     try {
       sessionStorage.setItem('riya_recruiter_mode', enabled ? '1' : '0');
@@ -1107,6 +1119,7 @@
   const certTitle = document.getElementById('cert-modal-name');
   const certOrg = document.getElementById('cert-modal-org');
   const certYear = document.getElementById('cert-modal-year');
+  const certImg = document.getElementById('cert-modal-img');
   const certFocus = document.getElementById('cert-modal-focus');
 
   /* Delegated click handling supports dynamically added Projects & Certificates */
@@ -1168,6 +1181,16 @@
       if (certTitle) certTitle.textContent = cert.title;
       if (certOrg) certOrg.textContent = cert.organization;
       if (certYear) certYear.textContent = cert.year;
+      if (certImg instanceof HTMLImageElement) {
+        if (cert.image) {
+          certImg.src = cert.image;
+          certImg.alt = `${cert.title} certificate preview`;
+          certImg.style.display = 'block';
+        } else {
+          certImg.removeAttribute('src');
+          certImg.style.display = 'none';
+        }
+      }
       if (certFocus) certFocus.textContent = cert.focus;
 
       openModal('certificate-modal');
