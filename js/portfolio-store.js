@@ -244,7 +244,6 @@
     return isCloudConfigured() ? 'supabase' : 'local';
   }
 
-  /** @param {string} path */
   function getSupabaseUrl(path) {
     return `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}${path}`;
   }
@@ -260,10 +259,6 @@
     }
   }
 
-  /**
-   * @param {any} session
-   * @param {boolean} remember
-   */
   function storeAdminSession(session, remember) {
     const payload = JSON.stringify(session);
     try {
@@ -279,10 +274,6 @@
     }
   }
 
-  /**
-   * @param {string} path
-   * @param {RequestInit} [options]
-   */
   async function supabaseRequest(path, options = {}) {
     const response = await fetch(getSupabaseUrl(path), {
       ...options,

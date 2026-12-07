@@ -141,10 +141,6 @@
     const skillIconMap = captureSkillIconsFromDom();
 
     // 1. Hero, About, and Contact profile content
-    /**
-     * @param {string} id
-     * @param {unknown} value
-     */
     const setText = (id, value) => {
       const element = document.getElementById(id);
       if (element && value !== undefined && value !== null) element.textContent = String(value);
@@ -239,7 +235,7 @@
       const traitIcon = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>';
       const traits = Array.isArray(profile.aboutTraits) ? profile.aboutTraits : [];
       aboutTraitsEl.innerHTML = traits
-        .map((/** @type {any} */ trait, /** @type {number} */ index) => `<span class="trait-badge stagger-item" style="--stagger: ${index}">${traitIcon}<span>${escapeHtml(trait)}</span></span>`)
+        .map((trait, index) => `<span class="trait-badge stagger-item" style="--stagger: ${index}">${traitIcon}<span>${escapeHtml(trait)}</span></span>`)
         .join('');
     }
 
@@ -290,7 +286,7 @@
     if (contactTopicsEl) {
       const topics = Array.isArray(profile.contactTopics) ? profile.contactTopics.filter(Boolean) : [];
       contactTopicsEl.innerHTML = topics
-        .map((/** @type {any} */ topic, /** @type {number} */ index) => `<button type="button" class="topic-chip${index === 0 ? ' active' : ''}" data-topic-chip="${escapeHtml(topic)}">${escapeHtml(topic)}</button>`)
+        .map((topic, index) => `<button type="button" class="topic-chip${index === 0 ? ' active' : ''}" data-topic-chip="${escapeHtml(topic)}">${escapeHtml(topic)}</button>`)
         .join('');
       contactTopicsEl.setAttribute('aria-label', String(profile.contactTopicLabel || 'Inquiry topic'));
     }
@@ -480,79 +476,133 @@
       recruiterAvailability.textContent = String(profile.availabilityText || profile.statusBadge || '').replace(/^status:\s*/i, '');
     }
 
+    const recruiterLocation = document.getElementById('recruiter-location-value');
+    if (recruiterLocation && profile.contactLocationValue) {
+      recruiterLocation.textContent = profile.contactLocationValue;
+    }
+
+    const recruiterPhoneLink = document.getElementById('recruiter-phone-link');
+    if (recruiterPhoneLink instanceof HTMLAnchorElement && profile.contactPhoneValue) {
+      recruiterPhoneLink.textContent = profile.contactPhoneValue;
+      const digits = String(profile.contactPhoneValue).replace(/[^+\d]/g, '');
+      recruiterPhoneLink.href = digits ? `tel:${digits}` : '#contact';
+    }
+
     const recruiterSummary = document.getElementById('recruiter-summary-text');
-    if (recruiterSummary) recruiterSummary.textContent = profile.aboutQuote || profile.aboutBio;
+    if (recruiterSummary) {
+      const bio = String(profile.aboutBio || '').trim();
+      const quote = String(profile.aboutQuote || '').trim();
+      recruiterSummary.textContent = bio && quote && bio !== quote ? `${bio} ${quote}` : quote || bio;
+    }
 
     const latestExp = experiences[0];
-    const recruiterExpVal = document.getElementById('recruiter-experience-value');
-    if (recruiterExpVal) {
-      recruiterExpVal.textContent = latestExp ? latestExp.role : 'Software Developer';
-    }
-    const recruiterExpPeriod = document.getElementById('recruiter-experience-period');
-    if (recruiterExpPeriod) {
-      recruiterExpPeriod.textContent = latestExp ? `${latestExp.organization} (${latestExp.period})` : '';
-    }
-    const recruiterExpDesc = document.getElementById('recruiter-exp-desc');
-    if (recruiterExpDesc && latestExp && latestExp.description) {
-      recruiterExpDesc.textContent = latestExp.description;
+    const latestEdu = educations[0];
+
+    const kpiExp = document.getElementById('recruiter-kpi-exp');
+    if (kpiExp) kpiExp.textContent = latestExp ? latestExp.role : 'Software Developer';
+    const kpiExpSub = document.getElementById('recruiter-kpi-exp-sub');
+    if (kpiExpSub) {
+      kpiExpSub.textContent = latestExp ? `${latestExp.organization} (${latestExp.period})` : 'Open to internships';
     }
 
-    const recruiterBuildsStat = document.getElementById('recruiter-builds-stat');
-    if (recruiterBuildsStat) {
-      recruiterBuildsStat.textContent = `${profile.buildsStat || projects.length} Completed Builds`;
+    const kpiEdu = document.getElementById('recruiter-kpi-edu');
+    if (kpiEdu) kpiEdu.textContent = latestEdu ? latestEdu.degree : 'Computer Applications';
+    const kpiEduSub = document.getElementById('recruiter-kpi-edu-sub');
+    if (kpiEduSub) {
+      kpiEduSub.textContent = latestEdu ? `${latestEdu.institution} (${latestEdu.period})` : '';
     }
-    const recruiterYearsStat = document.getElementById('recruiter-years-stat');
-    if (recruiterYearsStat) {
-      recruiterYearsStat.textContent = `${profile.yearsStat || '2+'} Years Coding Practice`;
+
+    const kpiBuilds = document.getElementById('recruiter-kpi-builds');
+    if (kpiBuilds) {
+      kpiBuilds.textContent = `${profile.buildsStat || '5+'} Builds • ${profile.yearsStat || '2+'} Yrs`;
+    }
+    const kpiBuildsSub = document.getElementById('recruiter-kpi-builds-sub');
+    if (kpiBuildsSub) {
+      kpiBuildsSub.textContent = `${projects.length} Featured Application${projects.length === 1 ? '' : 's'}`;
+    }
+
+    const kpiCerts = document.getElementById('recruiter-kpi-certs');
+    if (kpiCerts) {
+      kpiCerts.textContent = `${certificates.length} Verified Credential${certificates.length === 1 ? '' : 's'}`;
+    }
+    const kpiCertsSub = document.getElementById('recruiter-kpi-certs-sub');
+    if (kpiCertsSub) {
+      kpiCertsSub.textContent = certificates.slice(0, 3).map((/** @type {any} */ c) => c.title).join(', ') || 'Technical Credentials';
+    }
+
+    const recruiterExpValue = document.getElementById('recruiter-experience-value');
+    if (recruiterExpValue) {
+      recruiterExpValue.textContent = latestExp
+        ? `${latestExp.role} • ${latestExp.organization}`
+        : 'Open to Software & Intern Roles';
+    }
+    const recruiterExpPeriod = document.getElementById('recruiter-experience-period');
+    if (recruiterExpPeriod) recruiterExpPeriod.textContent = latestExp ? latestExp.period : '';
+    const recruiterExpDesc = document.getElementById('recruiter-experience-desc');
+    if (recruiterExpDesc) recruiterExpDesc.textContent = latestExp ? latestExp.description : '';
+    const recruiterExpTags = document.getElementById('recruiter-experience-tags');
+    if (recruiterExpTags) {
+      recruiterExpTags.innerHTML = latestExp && Array.isArray(latestExp.tags)
+        ? latestExp.tags.map((/** @type {string} */ tag) => `<span class="recruiter-skill-chip">${escapeHtml(tag)}</span>`).join('')
+        : '';
+    }
+
+    const recruiterEducation = document.getElementById('recruiter-education-value');
+    if (recruiterEducation) {
+      recruiterEducation.textContent = latestEdu
+        ? `${latestEdu.degree} • ${latestEdu.institution}`
+        : 'No education listed';
+    }
+    const recruiterEducationPeriod = document.getElementById('recruiter-education-period');
+    if (recruiterEducationPeriod) recruiterEducationPeriod.textContent = latestEdu ? latestEdu.period : '';
+    const recruiterEducationDesc = document.getElementById('recruiter-education-desc');
+    if (recruiterEducationDesc) recruiterEducationDesc.textContent = latestEdu ? latestEdu.description : '';
+    const recruiterEducationTags = document.getElementById('recruiter-education-tags');
+    if (recruiterEducationTags) {
+      recruiterEducationTags.innerHTML = latestEdu && Array.isArray(latestEdu.tags)
+        ? latestEdu.tags.map((/** @type {string} */ tag) => `<span class="recruiter-skill-chip">${escapeHtml(tag)}</span>`).join('')
+        : '';
     }
 
     const recruiterSkills = document.getElementById('recruiter-skills');
     if (recruiterSkills) {
       recruiterSkills.innerHTML = skills
-        .slice(0, 12)
         .map((/** @type {any} */ skill) => `<span class="recruiter-skill-chip">${escapeHtml(skill.name)}</span>`)
         .join('') || '<span class="recruiter-empty-state">No skills listed</span>';
+    }
+
+    const recruiterTraits = document.getElementById('recruiter-traits');
+    if (recruiterTraits && Array.isArray(profile.aboutTraits)) {
+      recruiterTraits.innerHTML = profile.aboutTraits
+        .map((/** @type {string} */ trait) => `<span class="recruiter-trait-tag">${escapeHtml(trait)}</span>`)
+        .join('');
     }
 
     const recruiterProjects = document.getElementById('recruiter-projects');
     if (recruiterProjects) {
       recruiterProjects.innerHTML = projects
-        .slice(0, 4)
-        .map((/** @type {any} */ project) => {
-          const stackLabel = Array.isArray(project.tech) && project.tech.length
-            ? project.tech.join(' · ')
-            : project.subtitle || '';
-          return `<li>
-            <a href="#projects" data-recruiter-jump>
-              <span class="recruiter-proj-name">${escapeHtml(project.title)}</span>
-              <small>${escapeHtml(stackLabel)}</small>
-            </a>
-          </li>`;
-        })
+        .slice(0, 6)
+        .map((/** @type {any} */ project) => `<li>
+          <a href="#projects" data-recruiter-jump>
+            <div class="recruiter-proj-top">
+              <strong>${escapeHtml(project.title)}</strong>
+              <span>${escapeHtml(project.subtitle || '')}</span>
+            </div>
+            <small>${escapeHtml((project.tech || []).join(' • '))}</small>
+          </a>
+        </li>`)
         .join('') || '<li class="recruiter-empty-state">No featured projects listed</li>';
-    }
-
-    const latestEdu = educations[0];
-    const recruiterEducation = document.getElementById('recruiter-education-value');
-    if (recruiterEducation) {
-      recruiterEducation.textContent = latestEdu
-        ? `${latestEdu.degree} — ${latestEdu.institution}`
-        : 'No education listed';
-    }
-    const recruiterEducationPeriod = document.getElementById('recruiter-education-period');
-    if (recruiterEducationPeriod) {
-      recruiterEducationPeriod.textContent = latestEdu ? latestEdu.period : '';
     }
 
     const recruiterCertificateCount = document.getElementById('recruiter-certificate-count');
     if (recruiterCertificateCount) {
-      recruiterCertificateCount.textContent = `${certificates.length} Verified Certificate${certificates.length === 1 ? '' : 's'}`;
+      recruiterCertificateCount.textContent = `${certificates.length} verified credential${certificates.length === 1 ? '' : 's'}`;
     }
     const recruiterCertificates = document.getElementById('recruiter-certificates');
     if (recruiterCertificates) {
       recruiterCertificates.innerHTML = certificates
-        .slice(0, 4)
-        .map((/** @type {any} */ certificate) => `<li><span>${escapeHtml(certificate.title)}</span> <small>${escapeHtml(certificate.organization)}${certificate.year ? ` · ${escapeHtml(certificate.year)}` : ''}</small></li>`)
+        .slice(0, 6)
+        .map((/** @type {any} */ certificate) => `<li><strong>${escapeHtml(certificate.title)}</strong><span>${escapeHtml(certificate.organization)} &bull; ${escapeHtml(certificate.year)}</span></li>`)
         .join('') || '<li class="recruiter-empty-state">No certificates listed</li>';
     }
 
@@ -585,7 +635,6 @@
 
   hydratePortfolioFromStore();
 
-  /** @param {any} data */
   function applyPortfolioData(data) {
     cmsData = data;
     Object.keys(PROJECTS).forEach((id) => delete PROJECTS[id]);
@@ -609,7 +658,7 @@
 
     if (store.isCloudConfigured()) {
       const refreshPortfolio = () => {
-        store.initializePortfolioData().catch((/** @type {any} */ error) => {
+        store.initializePortfolioData().catch((error) => {
           console.error('Could not refresh Supabase portfolio data:', error);
         });
       };
