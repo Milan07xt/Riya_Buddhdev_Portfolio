@@ -64,7 +64,7 @@
         contactDirectIntro:
           'Prefer a direct platform? Connect via LinkedIn, browse code on GitHub, or message me using the form.',
         contactEmailValue: 'Send a Direct Message',
-        contactPhoneValue: 'Available upon request',
+        contactPhoneValue: '97276 24577',
         contactLinkedinValue: 'Connect on LinkedIn',
         contactGithubValue: 'Explore Repositories',
         contactLocationValue: 'Open to Remote & On-site',
@@ -201,8 +201,12 @@
   function mergeWithDefaults(parsed) {
     const defaults = createDefaultData();
     if (!parsed || typeof parsed !== 'object') return defaults;
+    const profile = { ...defaults.profile, ...(parsed.profile || {}) };
+    if (profile.contactPhoneValue === 'Available upon request') {
+      profile.contactPhoneValue = defaults.profile.contactPhoneValue;
+    }
     return {
-      profile: { ...defaults.profile, ...(parsed.profile || {}) },
+      profile,
       skills: Array.isArray(parsed.skills) ? parsed.skills : defaults.skills,
       projects: Array.isArray(parsed.projects) ? parsed.projects : defaults.projects,
       experiences: Array.isArray(parsed.experiences)

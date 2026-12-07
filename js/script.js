@@ -246,6 +246,19 @@
     setText('contact-direct-intro', profile.contactDirectIntro);
     setText('contact-email-value', profile.contactEmailValue);
     setText('contact-phone-value', profile.contactPhoneValue);
+    const phoneLink = document.getElementById('contact-phone-link');
+    if (phoneLink) {
+      const phoneValue = String(profile.contactPhoneValue || '');
+      const telNumber = phoneValue.replace(/[^\d+]/g, '');
+      if (telNumber.replace(/\D/g, '').length >= 7) {
+        phoneLink.setAttribute('href', `tel:${telNumber}`);
+        phoneLink.setAttribute('aria-label', `Call ${phoneValue}`);
+        phoneLink.removeAttribute('aria-disabled');
+      } else {
+        phoneLink.removeAttribute('href');
+        phoneLink.setAttribute('aria-disabled', 'true');
+      }
+    }
     setText('contact-linkedin-value', profile.contactLinkedinValue);
     setText('contact-github-value', profile.contactGithubValue);
     setText('contact-location-value', profile.contactLocationValue);
