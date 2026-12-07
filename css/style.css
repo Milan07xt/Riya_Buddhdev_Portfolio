@@ -822,14 +822,122 @@ textarea:focus-visible {
 }
 
 .hero-text-cta {
-  border: none;
-  background: transparent;
-  padding: 0.4rem 0.15rem;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.85rem;
+  padding: 0.4rem 0.55rem 0.4rem 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background: var(--bg-surface);
   color: var(--text-main);
-  font-size: 0.88rem;
-  font-weight: 600;
-  border-bottom: 1.5px solid var(--border-strong);
-  transition: color 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--shadow-card);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition:
+    color 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.28s var(--ease-editorial),
+    transform 0.28s var(--ease-editorial);
+  animation: resumeCtaIn 0.55s var(--ease-editorial) 0.45s both;
+}
+
+.hero-text-cta::before {
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  bottom: -40%;
+  left: -60%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  content: "";
+  transform: skewX(-20deg);
+  transition: left 0.55s var(--ease-editorial);
+}
+
+.hero-resume-mark,
+.hero-resume-arrow {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.hero-resume-mark {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--rose-soft);
+  color: var(--burgundy);
+  transition: color 0.22s ease, background-color 0.22s ease, transform 0.28s var(--ease-editorial);
+}
+
+.hero-resume-mark .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.hero-resume-arrow {
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-left: 0.1rem;
+  border-radius: 50%;
+  background: var(--bg-blush-soft);
+  color: var(--burgundy);
+  transition: color 0.22s ease, background-color 0.22s ease, transform 0.28s var(--ease-editorial);
+}
+
+.hero-resume-arrow .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.hero-text-cta:hover {
+  transform: translateY(-2px);
+  border-color: var(--burgundy);
+  background: var(--bg-surface-alt);
+  box-shadow: var(--shadow-btn);
+  color: var(--burgundy);
+}
+
+.hero-text-cta:hover::before {
+  left: 130%;
+}
+
+.hero-text-cta:hover .hero-resume-mark {
+  transform: rotate(-8deg) scale(1.06);
+  background: var(--burgundy);
+  color: var(--bg-surface);
+}
+
+.hero-text-cta:hover .hero-resume-arrow,
+.hero-text-cta:focus-visible .hero-resume-arrow {
+  transform: translateX(2px);
+  background: var(--burgundy);
+  color: var(--bg-surface);
+}
+
+.hero-text-cta:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.hero-text-cta:focus-visible {
+  outline: 3px solid var(--rose-soft);
+  outline-offset: 4px;
+}
+
+@keyframes resumeCtaIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .hero-contact-cta {
@@ -984,14 +1092,26 @@ textarea:focus-visible {
 }
 
 .footer-social-btn[data-icon-brand="linkedin"] .icon {
-  color: #70B5F9;
+  color: #0A66C2;
 }
 
 .footer-social-btn[data-icon-brand="github"] .icon {
-  color: #D0D7DE;
+  color: #24292F;
 }
 
 .footer-social-btn[data-icon-brand="email"] .icon {
+  color: #D44638;
+}
+
+[data-theme="dark"] .footer-social-btn[data-icon-brand="linkedin"] .icon {
+  color: #70B5F9;
+}
+
+[data-theme="dark"] .footer-social-btn[data-icon-brand="github"] .icon {
+  color: #E6EDF3;
+}
+
+[data-theme="dark"] .footer-social-btn[data-icon-brand="email"] .icon {
   color: #FF766D;
 }
 
@@ -2634,6 +2754,8 @@ a.contact-channel-item:hover {
 .footer-social-btn .icon {
   position: relative;
   z-index: 1;
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
 .footer-social-btn:hover {
@@ -3690,6 +3812,20 @@ a.contact-channel-item:hover {
   .hero-enter-2,
   .hero-enter-3 {
     animation: none !important;
+  }
+
+  .hero-text-cta {
+    animation: none;
+    transition: none;
+  }
+
+  .hero-text-cta::before {
+    transition: none;
+  }
+
+  .hero-resume-mark,
+  .hero-resume-arrow {
+    transition: none;
   }
 
   .reveal-section .stagger-item,
